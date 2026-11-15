@@ -10,6 +10,7 @@ export const queryKeys = {
     invoices: ["account", "invoices"] as const,
     billingDetails: ["account", "billing-details"] as const,
     apiKey: ["account", "api-key"] as const,
+    domains: ["account", "domains"] as const,
   },
   payments: {
     orderStatus: (merchantOrderId: string) =>

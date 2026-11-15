@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getAppUrl, getCurrentUser } from "@/lib/auth";
 import { chargeAmount, getPlan } from "@/lib/plans";
 import { createCheckoutSession, isDodoConfigured } from "@/lib/dodo";
+import { applyDodoPayment } from "@/lib/subscriptions";
+
+const isDev = process.env.NODE_ENV === "development";
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser();
@@ -11,7 +14,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   }
 
-  if (!isDodoConfigured()) {
+  if (!isDev && !isDodoConfigured()) {
     return NextResponse.json(
       { error: "Payments aren't configured yet. Please try again shortly." },
       { status: 503 }
@@ -64,6 +67,15 @@ export async function POST(request: NextRequest) {
       gstNumber: billingDetails.gstNumber,
     },
   });
+
+  // Dev mode: skip the hosted checkout and grant the plan immediately.
+  if (isDev) {
+    await applyDodoPayment(merchantOrderId, `dev_${merchantOrderId}`, "completed");
+    return NextResponse.json({
+      gateway: "dodo" as const,
+      redirectUrl: `${getAppUrl()}/account/subscription?payment=success`,
+    });
+  }
 
   try {
     const result = await createCheckoutSession({

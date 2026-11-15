@@ -55,3 +55,14 @@ export async function applyDodoPayment(
 
   return updated;
 }
+
+/** True when the user has a paid plan that hasn't lapsed. */
+export async function hasPremium(userId: string) {
+  const sub = await prisma.subscription.findUnique({ where: { userId } });
+  return (
+    !!sub &&
+    sub.plan !== "free" &&
+    sub.status === "active" &&
+    (!sub.currentPeriodEnd || sub.currentPeriodEnd > new Date())
+  );
+}

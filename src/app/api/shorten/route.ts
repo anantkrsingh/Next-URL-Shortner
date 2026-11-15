@@ -4,10 +4,11 @@ import { generateShortCode, isValidUrl } from '@/lib/utils'
 import cache from '../../../lib/cache'
 import { getCurrentUser } from '@/lib/auth'
 import { getUserFromAuthHeader } from '@/lib/apiKeys'
+import { hasPremium } from '@/lib/subscriptions'
 
 export async function POST(request: NextRequest) {
   try {
-    const { url, customAlias } = await request.json()
+    const { url, customAlias, domainId } = await request.json()
 
     if (!url) {
       return NextResponse.json(
@@ -26,6 +27,21 @@ export async function POST(request: NextRequest) {
     }
     const user = apiKeyUser ?? await getCurrentUser()
 
+    // Optional branded domain: must be the user's own, verified + active,
+    // and their plan must still be paid. Short codes are global, so the
+    // domain only changes the host of the returned link.
+    let base = process.env.NEXT_PUBLIC_APP_URL
+    if (domainId) {
+      const domain =
+        user && typeof domainId === 'string' && /^[a-f\d]{24}$/i.test(domainId)
+          ? await prisma.domain.findFirst({ where: { id: domainId, userId: user.id, verified: true, active: true } })
+          : null
+      if (!domain || !(await hasPremium(user!.id))) {
+        return NextResponse.json({ error: "That domain isn't available." }, { status: 400 })
+      }
+      base = `https://${domain.hostname}`
+    }
+
     // Fast path straight from cache. Skipped for signed-in users so their
     // link always gets attributed to their account via the DB lookups below.
     if (!user) {
@@ -33,7 +49,7 @@ export async function POST(request: NextRequest) {
       if (cachedShortCode && !customAlias) {
         console.log("Sending from cache")
         return NextResponse.json(
-          { originalUrl: url, shortCode: cachedShortCode, shortUrl: `${process.env.NEXT_PUBLIC_APP_URL}/${cachedShortCode}` },
+          { originalUrl: url, shortCode: cachedShortCode, shortUrl: `${base}/${cachedShortCode}` },
           { status: 201 }
         )
       }
@@ -91,7 +107,7 @@ export async function POST(request: NextRequest) {
           {
             originalUrl: existingAlias.originalUrl,
             shortCode: existingAlias.shortCode,
-            shortUrl: `${process.env.NEXT_PUBLIC_APP_URL}/${existingAlias.shortCode}`
+            shortUrl: `${base}/${existingAlias.shortCode}`
           }
         )
       } else if (existingAlias && existingAlias.customAlias === customAlias && existingAlias.originalUrl !== url) {
@@ -125,7 +141,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
           originalUrl: existingUrl.originalUrl,
           shortCode: existingUrl.shortCode,
-          shortUrl: `${process.env.NEXT_PUBLIC_APP_URL}/${existingUrl.shortCode}`
+          shortUrl: `${base}/${existingUrl.shortCode}`
         })
       }
 
@@ -156,7 +172,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       originalUrl: newUrl.originalUrl,
       shortCode: newUrl.shortCode,
-      shortUrl: `${process.env.NEXT_PUBLIC_APP_URL}/${newUrl.shortCode}`
+      shortUrl: `${base}/${newUrl.shortCode}`
     })
 
   } catch (error) {

@@ -7,14 +7,20 @@ import { logEvent } from "firebase/analytics";
 import { useShortenUrl } from "@/hooks/useShorten";
 import { useRecentLinks } from "@/hooks/useRecentLinks";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useDomains } from "@/hooks/useDomains";
 import ShortUrlResultCard from "./ShortUrlResultCard";
+
+const DEFAULT_HOST = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/^https?:\/\//, "");
 
 export default function Short() {
   const [url, setUrl] = useState("");
   const [customAlias, setCustomAlias] = useState("");
   const [useCustomAlias, setUseCustomAlias] = useState(false);
+  const [domainId, setDomainId] = useState("");
 
   const user = useAuthStore((s) => s.user);
+  const { data: domains = [] } = useDomains(!!user);
+  const activeDomains = domains.filter((d) => d.verified && d.active);
   const { addLink } = useRecentLinks();
   const shortenMutation = useShortenUrl();
   const shortUrl = shortenMutation.data ?? null;
@@ -25,9 +31,12 @@ export default function Short() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const requestBody: { url: string; customAlias?: string } = { url };
+    const requestBody: { url: string; customAlias?: string; domainId?: string } = { url };
     if (useCustomAlias && customAlias.trim()) {
       requestBody.customAlias = customAlias.trim();
+    }
+    if (domainId && activeDomains.some((d) => d.id === domainId)) {
+      requestBody.domainId = domainId;
     }
 
     // Add analytics
@@ -66,27 +75,40 @@ export default function Short() {
             >
               Long URL
             </label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                id="long-url"
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste your URL here"
-                required
-                className="glass-input flex-1 min-h-[56px] h-[56px] px-4"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="glass-btn relative overflow-hidden w-full sm:w-auto sm:min-w-[120px] min-h-[56px] h-[56px] font-semibold disabled:opacity-50"
-              >
-                <span className="relative z-10">
-                  {loading ? <CircularProgress size={20} sx={{ color: "white" }} /> : "Shorten"}
-                </span>
-              </button>
-            </div>
+            <input
+              id="long-url"
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="Paste your URL here"
+              required
+              className="glass-input w-full min-h-[56px] h-[56px] px-4"
+            />
           </div>
+
+          {activeDomains.length > 0 && (
+            <div>
+              <label
+                htmlFor="short-domain"
+                className="mb-1.5 block text-sm font-semibold text-white/90 drop-shadow-md"
+              >
+                Domain
+              </label>
+              <select
+                id="short-domain"
+                value={domainId}
+                onChange={(e) => setDomainId(e.target.value)}
+                className="glass-input w-full min-h-[56px] h-[56px] px-4 [&_option]:bg-neutral-900 [&_option]:text-white"
+              >
+                <option value="">{DEFAULT_HOST || "Default domain"}</option>
+                {activeDomains.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.hostname}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {useCustomAlias && (
             <input
@@ -108,6 +130,16 @@ export default function Short() {
               {useCustomAlias ? "Hide" : "Use"} custom alias
             </button>
           </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="glass-btn relative overflow-hidden w-full min-h-[56px] h-[56px] font-semibold disabled:opacity-50"
+          >
+            <span className="relative z-10">
+              {loading ? <CircularProgress size={20} sx={{ color: "white" }} /> : "Shorten"}
+            </span>
+          </button>
         </form>
 
         {shortUrl && <ShortUrlResultCard result={shortUrl} />}
