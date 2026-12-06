@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import AuthNav from "@/components/AuthNav";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export default function Navbar() {
+  const user = useAuthStore((s) => s.user);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const [isMobileResourcesOpen, setIsMobileResourcesOpen] = useState(false);
@@ -54,13 +56,15 @@ export default function Navbar() {
           
           {/* Desktop Navigation Links */}
           <div className="hidden lg:flex items-center gap-6">
-            <Link prefetch={false}
-              href="/pricing"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">Pricing</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
+            {!user && (
+              <Link prefetch={false}
+                href="/pricing"
+                className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
+              >
+                <span className="relative z-10">Pricing</span>
+                <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
+              </Link>
+            )}
             <Link prefetch={false}
               href="/api-docs"
               className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
@@ -137,6 +141,20 @@ export default function Navbar() {
               <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
             </Link>
             <Link prefetch={false}
+              href="/analytics"
+              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
+            >
+              <span className="relative z-10">Analytics</span>
+              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
+            </Link>
+            <Link prefetch={false}
+              href="/sms"
+              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
+            >
+              <span className="relative z-10">SMS Links</span>
+              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
+            </Link>
+            <Link prefetch={false}
               href="/contact"
               className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
             >
@@ -165,13 +183,15 @@ export default function Navbar() {
       {/* Full-Screen Mobile Menu */}
       <div className={`fixed inset-0 z-40 bg-[#060814]/70 backdrop-blur-2xl transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
         <div className={`flex flex-col items-center justify-center h-full gap-8 transition-all duration-700 ${isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-          <Link prefetch={false}
-            href="/pricing"
-            onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
-          >
-            Pricing
-          </Link>
+          {!user && (
+            <Link prefetch={false}
+              href="/pricing"
+              onClick={closeMenu}
+              className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+            >
+              Pricing
+            </Link>
+          )}
           <Link prefetch={false}
             href="/api-docs"
             onClick={closeMenu}
@@ -230,6 +250,20 @@ export default function Navbar() {
             className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
           >
             Click Counter
+          </Link>
+          <Link prefetch={false}
+            href="/analytics"
+            onClick={closeMenu}
+            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+          >
+            Analytics
+          </Link>
+          <Link prefetch={false}
+            href="/sms"
+            onClick={closeMenu}
+            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+          >
+            SMS Links
           </Link>
           <Link prefetch={false}
             href="/contact"

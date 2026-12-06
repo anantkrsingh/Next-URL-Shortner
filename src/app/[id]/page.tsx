@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import cache from "@/lib/cache";
+import { resolveRedirectViaPremium } from "@/lib/redirectProxy";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -38,19 +39,24 @@ export default async function Page({
 }) {
   const { id } = await params;
 
+  // Delegate to Tinyur-Premium so Redis caching + click_events analytics run on every click.
+  const premiumResult = await resolveRedirectViaPremium(
+    `/${encodeURIComponent(id)}`
+  );
+  if (premiumResult?.location) {
+    redirect(premiumResult.location);
+  }
+  if (premiumResult?.status === 404) {
+    notFound();
+  }
+
+  // Fallback to direct Prisma lookup if Tinyur-Premium is unreachable.
   const cachedUrl = await cache.get(id);
-
-
   if (cachedUrl) {
     await prisma.url.update({
       where: { shortCode: id },
-      data: {
-        clicks: {
-          increment: 1,
-        },
-      },
+      data: { clicks: { increment: 1 } },
     });
-
     redirect(cachedUrl as string);
   }
 
@@ -63,6 +69,5 @@ export default async function Page({
   }
 
   await cache.set(id, urlData.originalUrl);
-
   redirect(urlData.originalUrl);
 }
