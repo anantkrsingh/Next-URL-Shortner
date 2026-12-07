@@ -9,7 +9,7 @@ export type BreakdownItem = { name: string; count: number };
 export type AnalyticsOverview = {
   periodDays: number;
   totalLinks: number;
-  smsLinks: number;
+  prefixedLinks: number;
   totalClicks: number;
   periodClicks: number;
   topLinks: Array<{
@@ -49,7 +49,7 @@ export type UrlAnalytics = {
   referrers: BreakdownItem[];
 };
 
-export type SmsUrl = {
+export type PrefixedUrl = {
   id: string;
   prefix: string;
   shortCode: string;
@@ -108,15 +108,15 @@ export function useUrlAnalytics(
   });
 }
 
-export function useSmsUrls(enabled: boolean) {
+export function usePrefixedUrls(enabled: boolean) {
   return useQuery({
-    queryKey: queryKeys.account.smsUrls,
-    queryFn: () => apiFetch<SmsUrl[]>("/api/sms/urls"),
+    queryKey: queryKeys.account.prefixedUrls,
+    queryFn: () => apiFetch<PrefixedUrl[]>("/api/links/prefix"),
     enabled,
   });
 }
 
-export function useCreateSmsUrl() {
+export function useCreatePrefixedUrl() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (vars: {
@@ -125,18 +125,18 @@ export function useCreateSmsUrl() {
       customAlias?: string;
       domainId?: string;
     }) =>
-      apiFetch<SmsUrl>("/api/sms/urls", {
+      apiFetch<PrefixedUrl>("/api/links/prefix", {
         method: "POST",
         body: JSON.stringify(vars),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.prefixedUrls });
       queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });
 }
 
-export function useUpdateSmsUrl() {
+export function useUpdatePrefixedUrl() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
@@ -149,26 +149,26 @@ export function useUpdateSmsUrl() {
       customAlias?: string;
       domainId?: string;
     }) =>
-      apiFetch<SmsUrl>(`/api/sms/urls/${id}`, {
+      apiFetch<PrefixedUrl>(`/api/links/prefix/${id}`, {
         method: "PATCH",
         body: JSON.stringify(vars),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.prefixedUrls });
       queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });
 }
 
-export function useDeleteSmsUrl() {
+export function useDeletePrefixedUrl() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<{ deleted: boolean; id: string }>(`/api/sms/urls/${id}`, {
+      apiFetch<{ deleted: boolean; id: string }>(`/api/links/prefix/${id}`, {
         method: "DELETE",
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.prefixedUrls });
       queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });

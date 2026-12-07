@@ -169,7 +169,7 @@ export default function AnalyticsSection() {
             {!selectedUrlId && overview.data ? (
               <>
                 <StatCard label="Total links" value={overview.data.totalLinks} />
-                <StatCard label="SMS links" value={overview.data.smsLinks} />
+                <StatCard label="Prefixed links" value={overview.data.prefixedLinks} />
                 <StatCard label="Total clicks" value={overview.data.totalClicks} />
                 <StatCard
                   label={`Clicks (${rangeLabel})`}

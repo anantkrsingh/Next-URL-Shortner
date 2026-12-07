@@ -3,10 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
 import {
   ALIAS_RE,
-  formatSmsUrl,
+  formatPrefixedUrl,
   normalizePrefix,
   resolveOwnedDomain,
-} from "@/lib/smsUrls";
+} from "@/lib/prefixUrls";
 
 export async function PATCH(
   request: NextRequest,
@@ -17,14 +17,14 @@ export async function PATCH(
 
   const { id } = await params;
   if (!/^[a-f\d]{24}$/i.test(id)) {
-    return NextResponse.json({ error: "SMS URL not found." }, { status: 404 });
+    return NextResponse.json({ error: "Link not found." }, { status: 404 });
   }
 
   const existing = await prisma.url.findFirst({
     where: { id, userId: auth.user.id, prefix: { not: null } },
   });
   if (!existing) {
-    return NextResponse.json({ error: "SMS URL not found." }, { status: 404 });
+    return NextResponse.json({ error: "Link not found." }, { status: 404 });
   }
 
   const body = await request.json().catch(() => null);
@@ -104,7 +104,7 @@ export async function PATCH(
     },
   });
 
-  return NextResponse.json(formatSmsUrl(updated, domainRes?.hostname ?? null));
+  return NextResponse.json(formatPrefixedUrl(updated, domainRes?.hostname ?? null));
 }
 
 export async function DELETE(
@@ -116,14 +116,14 @@ export async function DELETE(
 
   const { id } = await params;
   if (!/^[a-f\d]{24}$/i.test(id)) {
-    return NextResponse.json({ error: "SMS URL not found." }, { status: 404 });
+    return NextResponse.json({ error: "Link not found." }, { status: 404 });
   }
 
   const existing = await prisma.url.findFirst({
     where: { id, userId: auth.user.id, prefix: { not: null } },
   });
   if (!existing) {
-    return NextResponse.json({ error: "SMS URL not found." }, { status: 404 });
+    return NextResponse.json({ error: "Link not found." }, { status: 404 });
   }
 
   await prisma.url.delete({ where: { id: existing.id } });

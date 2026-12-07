@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     periodDays: range.periodDays,
     totalLinks: urls.length,
-    smsLinks: urls.filter((u) => !!u.prefix).length,
+    prefixedLinks: urls.filter((u) => !!u.prefix).length,
     totalClicks,
     periodClicks: events.length,
     topLinks: urls.slice(0, 10),

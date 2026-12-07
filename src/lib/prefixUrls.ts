@@ -18,7 +18,9 @@ const CODE_ALPHABET =
 export const PREFIX_RE = /^[a-zA-Z0-9_-]{2,20}$/;
 export const ALIAS_RE = /^[a-zA-Z0-9_-]{2,30}$/;
 
-export function normalizePrefix(raw: string): { prefix: string } | { error: string } {
+export function normalizePrefix(
+  raw: string
+): { prefix: string } | { error: string } {
   const normalized = raw.trim().toLowerCase();
   if (!PREFIX_RE.test(normalized)) {
     return {
@@ -32,7 +34,7 @@ export function normalizePrefix(raw: string): { prefix: string } | { error: stri
   return { prefix: normalized };
 }
 
-export function generateSmsCode(length = 5): string {
+export function generateShortCode(length = 5): string {
   const bytes = randomBytes(length);
   let out = "";
   for (let i = 0; i < length; i++) {
@@ -59,7 +61,7 @@ export async function resolveOwnedDomain(
   return domain;
 }
 
-export function formatSmsUrl(
+export function formatPrefixedUrl(
   u: {
     id: string;
     originalUrl: string;

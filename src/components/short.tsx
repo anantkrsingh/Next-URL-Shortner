@@ -7,7 +7,7 @@ import { FiLock } from "react-icons/fi";
 import { analytics } from "../lib/firebase";
 import { logEvent } from "firebase/analytics";
 import { useShortenUrl, type ShortUrlResponse } from "@/hooks/useShorten";
-import { useCreateSmsUrl } from "@/hooks/usePremium";
+import { useCreatePrefixedUrl } from "@/hooks/usePremium";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useRecentLinks } from "@/hooks/useRecentLinks";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -23,7 +23,7 @@ export default function Short() {
   const [prefix, setPrefix] = useState("");
   const [usePrefix, setUsePrefix] = useState(false);
   const [domainId, setDomainId] = useState("");
-  const [smsResult, setSmsResult] = useState<ShortUrlResponse | null>(null);
+  const [prefixedResult, setPrefixedResult] = useState<ShortUrlResponse | null>(null);
 
   const user = useAuthStore((s) => s.user);
   const { data: subscription } = useSubscription();
@@ -39,22 +39,22 @@ export default function Short() {
   const activeDomains = domains.filter((d) => d.verified && d.active);
   const { addLink } = useRecentLinks();
   const shortenMutation = useShortenUrl();
-  const createSmsMutation = useCreateSmsUrl();
+  const createPrefixedMutation = useCreatePrefixedUrl();
 
-  const isSmsMode = isPremium && usePrefix && !!prefix.trim();
-  const shortUrl = smsResult ?? shortenMutation.data ?? null;
-  const loading = shortenMutation.isPending || createSmsMutation.isPending;
-  const activeError = createSmsMutation.error ?? shortenMutation.error;
+  const isPrefixMode = isPremium && usePrefix && !!prefix.trim();
+  const shortUrl = prefixedResult ?? shortenMutation.data ?? null;
+  const loading = shortenMutation.isPending || createPrefixedMutation.isPending;
+  const activeError = createPrefixedMutation.error ?? shortenMutation.error;
   const error = activeError instanceof Error ? activeError.message : "";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSmsResult(null);
+    setPrefixedResult(null);
 
     const validDomain = activeDomains.find((d) => d.id === domainId);
 
-    if (isSmsMode) {
-      createSmsMutation.mutate(
+    if (isPrefixMode) {
+      createPrefixedMutation.mutate(
         {
           originalUrl: url,
           prefix: prefix.trim(),
@@ -70,7 +70,7 @@ export default function Short() {
             const base = res.domainHostname
               ? `https://${res.domainHostname}`
               : origin;
-            setSmsResult({
+            setPrefixedResult({
               originalUrl: res.originalUrl,
               shortCode: res.shortCode,
               shortUrl: `${base}${res.path}`,
@@ -165,7 +165,7 @@ export default function Short() {
               type="text"
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}
-              placeholder="SMS prefix (e.g. acme)"
+              placeholder="Link prefix (e.g. brand)"
               pattern="[a-zA-Z0-9_-]{2,20}"
               title="2-20 characters: letters, numbers, hyphens, or underscores"
               className="glass-input w-full min-h-[56px] h-[56px] px-4"
@@ -198,14 +198,14 @@ export default function Short() {
                 onClick={() => setUsePrefix(!usePrefix)}
                 className="text-white hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
               >
-                {usePrefix ? "Hide" : "Use"} SMS prefix
+                {usePrefix ? "Hide" : "Use"} link prefix
               </button>
             ) : (
               <Link
                 href="/pricing"
                 className="inline-flex items-center gap-1.5 text-white/75 hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
               >
-                <FiLock className="h-3.5 w-3.5" /> SMS prefix (Pro)
+                <FiLock className="h-3.5 w-3.5" /> Link prefix (Pro)
               </Link>
             )}
           </div>

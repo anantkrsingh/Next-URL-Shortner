@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function SmsPrefixRedirectPage({
+export default async function PrefixedRedirectPage({
   params,
 }: {
   params: Promise<{ id: string; code: string }>;

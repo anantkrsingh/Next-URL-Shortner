@@ -3,11 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
 import {
   ALIAS_RE,
-  formatSmsUrl,
-  generateSmsCode,
+  formatPrefixedUrl,
+  generateShortCode,
   normalizePrefix,
   resolveOwnedDomain,
-} from "@/lib/smsUrls";
+} from "@/lib/prefixUrls";
 
 export async function GET(request: NextRequest) {
   const auth = await requirePremiumUser(request);
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const domainMap = new Map(domains.map((d) => [d.id, d.hostname]));
   return NextResponse.json(
     urls.map((u) =>
-      formatSmsUrl(u, u.domainId ? (domainMap.get(u.domainId) ?? null) : null)
+      formatPrefixedUrl(u, u.domainId ? (domainMap.get(u.domainId) ?? null) : null)
     )
   );
 }
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
 
   let shortCode = "";
   for (let attempt = 0; attempt < 5; attempt++) {
-    const candidate = generateSmsCode(5);
+    const candidate = generateShortCode(5);
     const exists = await prisma.url.findUnique({
       where: { shortCode: candidate },
       select: { id: true },
@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
   });
 
   return NextResponse.json(
-    formatSmsUrl(created, domainRes?.hostname ?? null),
+    formatPrefixedUrl(created, domainRes?.hostname ?? null),
     { status: 201 }
   );
 }

@@ -15,7 +15,7 @@ export const queryKeys = {
       ["account", "analytics", "overview", days, from ?? "", to ?? ""] as const,
     analyticsUrl: (id: string, days: number, from?: string, to?: string) =>
       ["account", "analytics", "url", id, days, from ?? "", to ?? ""] as const,
-    smsUrls: ["account", "sms-urls"] as const,
+    prefixedUrls: ["account", "prefixed-urls"] as const,
   },
   payments: {
     orderStatus: (merchantOrderId: string) =>
