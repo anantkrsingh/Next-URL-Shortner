@@ -148,13 +148,6 @@ export default function Navbar() {
               <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
             </Link>
             <Link prefetch={false}
-              href="/sms"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">SMS Links</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
-            <Link prefetch={false}
               href="/contact"
               className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
             >
@@ -257,13 +250,6 @@ export default function Navbar() {
             className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
           >
             Analytics
-          </Link>
-          <Link prefetch={false}
-            href="/sms"
-            onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
-          >
-            SMS Links
           </Link>
           <Link prefetch={false}
             href="/contact"

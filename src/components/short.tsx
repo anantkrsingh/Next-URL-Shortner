@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CircularProgress } from "@mui/material";
+import { FiLock } from "react-icons/fi";
 import { analytics } from "../lib/firebase";
 import { logEvent } from "firebase/analytics";
-import { useShortenUrl } from "@/hooks/useShorten";
+import { useShortenUrl, type ShortUrlResponse } from "@/hooks/useShorten";
+import { useCreateSmsUrl } from "@/hooks/usePremium";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useRecentLinks } from "@/hooks/useRecentLinks";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useDomains } from "@/hooks/useDomains";
@@ -16,27 +20,73 @@ export default function Short() {
   const [url, setUrl] = useState("");
   const [customAlias, setCustomAlias] = useState("");
   const [useCustomAlias, setUseCustomAlias] = useState(false);
+  const [prefix, setPrefix] = useState("");
+  const [usePrefix, setUsePrefix] = useState(false);
   const [domainId, setDomainId] = useState("");
+  const [smsResult, setSmsResult] = useState<ShortUrlResponse | null>(null);
 
   const user = useAuthStore((s) => s.user);
+  const { data: subscription } = useSubscription();
+  const isPremium =
+    !!user &&
+    !!subscription &&
+    subscription.plan !== "free" &&
+    subscription.status === "active" &&
+    (!subscription.currentPeriodEnd ||
+      new Date(subscription.currentPeriodEnd) > new Date());
+
   const { data: domains = [] } = useDomains(!!user);
   const activeDomains = domains.filter((d) => d.verified && d.active);
   const { addLink } = useRecentLinks();
   const shortenMutation = useShortenUrl();
-  const shortUrl = shortenMutation.data ?? null;
-  const loading = shortenMutation.isPending;
-  const error =
-    shortenMutation.error instanceof Error ? shortenMutation.error.message : "";
+  const createSmsMutation = useCreateSmsUrl();
+
+  const isSmsMode = isPremium && usePrefix && !!prefix.trim();
+  const shortUrl = smsResult ?? shortenMutation.data ?? null;
+  const loading = shortenMutation.isPending || createSmsMutation.isPending;
+  const activeError = createSmsMutation.error ?? shortenMutation.error;
+  const error = activeError instanceof Error ? activeError.message : "";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSmsResult(null);
+
+    const validDomain = activeDomains.find((d) => d.id === domainId);
+
+    if (isSmsMode) {
+      createSmsMutation.mutate(
+        {
+          originalUrl: url,
+          prefix: prefix.trim(),
+          ...(useCustomAlias && customAlias.trim()
+            ? { customAlias: customAlias.trim() }
+            : {}),
+          ...(validDomain ? { domainId: validDomain.id } : {}),
+        },
+        {
+          onSuccess: (res) => {
+            const origin =
+              typeof window !== "undefined" ? window.location.origin : "";
+            const base = res.domainHostname
+              ? `https://${res.domainHostname}`
+              : origin;
+            setSmsResult({
+              originalUrl: res.originalUrl,
+              shortCode: res.shortCode,
+              shortUrl: `${base}${res.path}`,
+            });
+          },
+        }
+      );
+      return;
+    }
 
     const requestBody: { url: string; customAlias?: string; domainId?: string } = { url };
     if (useCustomAlias && customAlias.trim()) {
       requestBody.customAlias = customAlias.trim();
     }
-    if (domainId && activeDomains.some((d) => d.id === domainId)) {
-      requestBody.domainId = domainId;
+    if (validDomain) {
+      requestBody.domainId = validDomain.id;
     }
 
     // Add analytics
@@ -110,6 +160,18 @@ export default function Short() {
             </div>
           )}
 
+          {usePrefix && isPremium && (
+            <input
+              type="text"
+              value={prefix}
+              onChange={(e) => setPrefix(e.target.value)}
+              placeholder="SMS prefix (e.g. acme)"
+              pattern="[a-zA-Z0-9_-]{2,20}"
+              title="2-20 characters: letters, numbers, hyphens, or underscores"
+              className="glass-input w-full min-h-[56px] h-[56px] px-4"
+            />
+          )}
+
           {useCustomAlias && (
             <input
               type="text"
@@ -121,7 +183,7 @@ export default function Short() {
             />
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setUseCustomAlias(!useCustomAlias)}
@@ -129,6 +191,23 @@ export default function Short() {
             >
               {useCustomAlias ? "Hide" : "Use"} custom alias
             </button>
+
+            {isPremium ? (
+              <button
+                type="button"
+                onClick={() => setUsePrefix(!usePrefix)}
+                className="text-white hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
+              >
+                {usePrefix ? "Hide" : "Use"} SMS prefix
+              </button>
+            ) : (
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 text-white/75 hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
+              >
+                <FiLock className="h-3.5 w-3.5" /> SMS prefix (Pro)
+              </Link>
+            )}
           </div>
 
           <button

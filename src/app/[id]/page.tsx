@@ -39,7 +39,7 @@ export default async function Page({
 }) {
   const { id } = await params;
 
-  // Delegate to Tinyur-Premium so Redis caching + click_events analytics run on every click.
+ 
   const premiumResult = await resolveRedirectViaPremium(
     `/${encodeURIComponent(id)}`
   );

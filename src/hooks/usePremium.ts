@@ -54,6 +54,8 @@ export type SmsUrl = {
   prefix: string;
   shortCode: string;
   customAlias: string | null;
+  domainId: string | null;
+  domainHostname: string | null;
   path: string;
   originalUrl: string;
   clicks: number;
@@ -121,6 +123,7 @@ export function useCreateSmsUrl() {
       originalUrl: string;
       prefix: string;
       customAlias?: string;
+      domainId?: string;
     }) =>
       premiumFetch<SmsUrl>("/api/sms/urls", {
         method: "POST",
@@ -128,6 +131,7 @@ export function useCreateSmsUrl() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });
 }
@@ -143,6 +147,7 @@ export function useUpdateSmsUrl() {
       originalUrl?: string;
       prefix?: string;
       customAlias?: string;
+      domainId?: string;
     }) =>
       premiumFetch<SmsUrl>(`/api/sms/urls/${id}`, {
         method: "PATCH",
@@ -150,6 +155,7 @@ export function useUpdateSmsUrl() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });
 }
@@ -163,6 +169,7 @@ export function useDeleteSmsUrl() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.account.smsUrls });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.usage });
     },
   });
 }
