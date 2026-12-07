@@ -1,39 +1,112 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { AnimatePresence, motion } from "motion/react";
 import { FaCheck, FaCopy, FaQrcode } from "react-icons/fa6";
 import { FaExternalLinkAlt } from "react-icons/fa";
+import { FiEdit2, FiTrash2, FiX } from "react-icons/fi";
 import { useCurrentUser } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useUsage } from "@/hooks/useAccount";
+import { useSubscription } from "@/hooks/useSubscription";
+import { useDomains } from "@/hooks/useDomains";
+import { useDeletePrefixedUrl, useUpdatePrefixedUrl } from "@/hooks/usePremium";
 import { useRecentLinks } from "@/hooks/useRecentLinks";
+
+type DisplayRow = {
+  id?: string;
+  shortCode: string;
+  customAlias?: string | null;
+  prefix?: string | null;
+  domainId?: string | null;
+  shortUrl: string;
+  originalUrl: string;
+  createdAt: string;
+};
 
 export default function RecentLinksSection() {
   useCurrentUser(); // ensures the auth store is populated regardless of mount order
   const user = useAuthStore((s) => s.user);
+  const { data: subscription } = useSubscription();
+  const isPremium =
+    !!user &&
+    !!subscription &&
+    subscription.plan !== "free" &&
+    subscription.status === "active" &&
+    (!subscription.currentPeriodEnd ||
+      new Date(subscription.currentPeriodEnd) > new Date());
 
   const usageQuery = useUsage({ enabled: Boolean(user) });
+  const { data: domains = [] } = useDomains(isPremium);
+  const activeDomains = domains.filter((d) => d.verified && d.active);
+  const updateLink = useUpdatePrefixedUrl();
+  const deleteLink = useDeletePrefixedUrl();
   const { links: localLinks, loaded: localLoaded } = useRecentLinks();
 
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editUrl, setEditUrl] = useState("");
+  const [editPrefix, setEditPrefix] = useState("");
+  const [editAlias, setEditAlias] = useState("");
+  const [editDomainId, setEditDomainId] = useState("");
   const [qrCache, setQrCache] = useState<Record<string, string>>({});
 
-  const rows = user
-    ? (usageQuery.data?.recentLinks ?? []).map((link) => ({
-        shortCode: link.shortCode,
-        shortUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/${link.shortCode}`,
-        originalUrl: link.originalUrl,
-        createdAt: link.createdAt,
-      }))
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const rows: DisplayRow[] = user
+    ? (usageQuery.data?.recentLinks ?? []).map((link) => {
+        const code = link.customAlias || link.shortCode;
+        const path = link.prefix ? `/${link.prefix}/${code}` : `/${code}`;
+        const base = link.domainHostname
+          ? `https://${link.domainHostname}`
+          : origin;
+        return {
+          id: link.id,
+          shortCode: link.shortCode,
+          customAlias: link.customAlias,
+          prefix: link.prefix,
+          domainId: link.domainId,
+          shortUrl: `${base}${path}`,
+          originalUrl: link.originalUrl,
+          createdAt: link.createdAt,
+        };
+      })
     : localLinks;
 
   const isLoading = user ? usageQuery.isLoading : !localLoaded;
 
   if (!isLoading && rows.length === 0) return null;
+
+  const startEdit = (link: DisplayRow) => {
+    if (!link.id) return;
+    if (editingId === link.id) {
+      setEditingId(null);
+      return;
+    }
+    setEditingId(link.id);
+    setEditUrl(link.originalUrl);
+    setEditPrefix(link.prefix ?? "");
+    setEditAlias(link.customAlias ?? "");
+    setEditDomainId(link.domainId ?? "");
+  };
+
+  const handleSave = async (e: FormEvent, id: string) => {
+    e.preventDefault();
+    try {
+      await updateLink.mutateAsync({
+        id,
+        originalUrl: editUrl.trim(),
+        prefix: editPrefix.trim(),
+        customAlias: editAlias.trim(),
+        domainId: editDomainId,
+      });
+      setEditingId(null);
+    } catch {
+      // error shown via updateLink.error
+    }
+  };
 
   const copyLink = async (shortUrl: string, shortCode: string) => {
     try {
@@ -128,8 +201,96 @@ export default function RecentLinksSection() {
                   >
                     <FaQrcode className="h-4 w-4 text-white/80" />
                   </button>
+                  {isPremium && link.id && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(link)}
+                        className="glass-input p-3"
+                        aria-label={`Edit ${link.shortUrl}`}
+                        title="Edit link"
+                      >
+                        {editingId === link.id ? (
+                          <FiX className="h-4 w-4 text-white/80" />
+                        ) : (
+                          <FiEdit2 className="h-4 w-4 text-white/80" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteLink.mutate(link.id!)}
+                        disabled={deleteLink.isPending}
+                        className="glass-input p-3 text-red-300 hover:bg-red-500/20 disabled:opacity-50"
+                        aria-label={`Delete ${link.shortUrl}`}
+                        title="Delete link"
+                      >
+                        <FiTrash2 className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
+
+              {isPremium && link.id && editingId === link.id && (
+                <form
+                  onSubmit={(e) => handleSave(e, link.id!)}
+                  className="space-y-3 border-t border-white/10 bg-black/20 px-4 py-3"
+                >
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <input
+                      type="text"
+                      value={editPrefix}
+                      onChange={(e) => setEditPrefix(e.target.value)}
+                      placeholder="Prefix (optional)"
+                      className="glass-input px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={editAlias}
+                      onChange={(e) => setEditAlias(e.target.value)}
+                      placeholder="Custom alias (optional)"
+                      className="glass-input px-3 py-2 text-sm"
+                    />
+                    {activeDomains.length > 0 && (
+                      <select
+                        value={editDomainId}
+                        onChange={(e) => setEditDomainId(e.target.value)}
+                        aria-label="Branded domain"
+                        className="glass-input px-3 py-2 text-sm [&_option]:bg-neutral-900 [&_option]:text-white"
+                      >
+                        <option value="">Default domain</option>
+                        {activeDomains.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.hostname}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="url"
+                      value={editUrl}
+                      onChange={(e) => setEditUrl(e.target.value)}
+                      placeholder="https://..."
+                      required
+                      className="glass-input flex-1 px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      disabled={updateLink.isPending}
+                      className="glass-btn px-4 py-2 text-sm font-semibold"
+                    >
+                      {updateLink.isPending ? "Saving…" : "Save"}
+                    </button>
+                  </div>
+                  {updateLink.error && (
+                    <p className="text-xs text-red-300">
+                      {updateLink.error.message}
+                    </p>
+                  )}
+                </form>
+              )}
 
               <AnimatePresence initial={false}>
                 {expandedCode === link.shortCode && (

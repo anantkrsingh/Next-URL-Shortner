@@ -21,7 +21,7 @@ export async function PATCH(
   }
 
   const existing = await prisma.url.findFirst({
-    where: { id, userId: auth.user.id, prefix: { not: null } },
+    where: { id, userId: auth.user.id },
   });
   if (!existing) {
     return NextResponse.json({ error: "Link not found." }, { status: 404 });
@@ -44,13 +44,17 @@ export async function PATCH(
     }
   }
 
-  let nextPrefix = existing.prefix!;
-  if (typeof body?.prefix === "string") {
-    const prefixRes = normalizePrefix(body.prefix);
-    if ("error" in prefixRes) {
-      return NextResponse.json({ error: prefixRes.error }, { status: 400 });
+  let nextPrefix: string | null = existing.prefix;
+  if (body?.prefix !== undefined) {
+    if (typeof body.prefix === "string" && body.prefix.trim()) {
+      const prefixRes = normalizePrefix(body.prefix);
+      if ("error" in prefixRes) {
+        return NextResponse.json({ error: prefixRes.error }, { status: 400 });
+      }
+      nextPrefix = prefixRes.prefix;
+    } else {
+      nextPrefix = null;
     }
-    nextPrefix = prefixRes.prefix;
   }
 
   let nextAlias = existing.customAlias;
@@ -120,7 +124,7 @@ export async function DELETE(
   }
 
   const existing = await prisma.url.findFirst({
-    where: { id, userId: auth.user.id, prefix: { not: null } },
+    where: { id, userId: auth.user.id },
   });
   if (!existing) {
     return NextResponse.json({ error: "Link not found." }, { status: 404 });
