@@ -15,18 +15,44 @@ datasource db {
 }
 
 model Url {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
   originalUrl String
-  shortCode   String   @unique
+  shortCode   String       @unique
   customAlias String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  clicks      Int      @default(0)
-  userId      String?  @db.ObjectId
-  user        User?    @relation(fields: [userId], references: [id])
+  prefix      String?
+  domainId    String?      @db.ObjectId
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  clicks      Int          @default(0)
+  userId      String?      @db.ObjectId
+  user        User?        @relation(fields: [userId], references: [id])
+  clickEvents ClickEvent[]
 
   @@index([userId])
+  @@index([prefix, shortCode])
+  @@index([prefix, customAlias])
   @@map("urls")
+}
+
+model ClickEvent {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  urlId      String   @db.ObjectId
+  url        Url      @relation(fields: [urlId], references: [id], onDelete: Cascade)
+  userId     String?  @db.ObjectId
+  prefix     String?
+  country    String   @default("unknown")
+  region     String?
+  city       String?
+  deviceType String   @default("unknown")
+  os         String   @default("unknown")
+  browser    String   @default("unknown")
+  referrer   String?
+  ipHash     String?
+  createdAt  DateTime @default(now())
+
+  @@index([urlId, createdAt])
+  @@index([userId, createdAt])
+  @@map("click_events")
 }
 
 model Contact {

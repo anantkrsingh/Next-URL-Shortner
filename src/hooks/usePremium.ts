@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { premiumFetch } from "@/lib/premiumApi";
+import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 
 export type BreakdownItem = { name: string; count: number };
@@ -81,7 +81,7 @@ export function useAnalyticsOverview(
   return useQuery({
     queryKey: queryKeys.account.analyticsOverview(opts.days, opts.from, opts.to),
     queryFn: () =>
-      premiumFetch<AnalyticsOverview>(
+      apiFetch<AnalyticsOverview>(
         `/api/analytics/overview?${buildAnalyticsQuery(opts.days, opts.from, opts.to)}`
       ),
     enabled,
@@ -101,7 +101,7 @@ export function useUrlAnalytics(
       opts.to
     ),
     queryFn: () =>
-      premiumFetch<UrlAnalytics>(
+      apiFetch<UrlAnalytics>(
         `/api/analytics/urls/${id}?${buildAnalyticsQuery(opts.days, opts.from, opts.to)}`
       ),
     enabled: enabled && !!id,
@@ -111,7 +111,7 @@ export function useUrlAnalytics(
 export function useSmsUrls(enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.account.smsUrls,
-    queryFn: () => premiumFetch<SmsUrl[]>("/api/sms/urls"),
+    queryFn: () => apiFetch<SmsUrl[]>("/api/sms/urls"),
     enabled,
   });
 }
@@ -125,7 +125,7 @@ export function useCreateSmsUrl() {
       customAlias?: string;
       domainId?: string;
     }) =>
-      premiumFetch<SmsUrl>("/api/sms/urls", {
+      apiFetch<SmsUrl>("/api/sms/urls", {
         method: "POST",
         body: JSON.stringify(vars),
       }),
@@ -149,7 +149,7 @@ export function useUpdateSmsUrl() {
       customAlias?: string;
       domainId?: string;
     }) =>
-      premiumFetch<SmsUrl>(`/api/sms/urls/${id}`, {
+      apiFetch<SmsUrl>(`/api/sms/urls/${id}`, {
         method: "PATCH",
         body: JSON.stringify(vars),
       }),
@@ -164,7 +164,7 @@ export function useDeleteSmsUrl() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      premiumFetch<{ deleted: boolean; id: string }>(`/api/sms/urls/${id}`, {
+      apiFetch<{ deleted: boolean; id: string }>(`/api/sms/urls/${id}`, {
         method: "DELETE",
       }),
     onSuccess: () => {
