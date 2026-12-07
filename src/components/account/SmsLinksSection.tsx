@@ -160,10 +160,9 @@ export default function SmsLinksSection() {
       {isPremium && (
         <section className="glass-panel rounded-2xl p-6 sm:p-8">
           <h3 className="text-lg font-bold text-white">Your SMS links</h3>
-          <p className="mt-1 text-sm text-white/60">
-            Edit destinations or prefixes anytime — Redis cache updates
-            immediately.
-          </p>
+          {/* <p className="mt-1 text-sm text-white/60">
+            Edit destinations or prefixes anytime
+          </p> */}
 
           {error && (
             <p className="mt-4 rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-200">
