@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircularProgress } from "@mui/material";
+import { PendingAction } from "@/components/ui/progress-indicator";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { useUnshortenUrl } from "@/hooks/useUnshorten";
 
@@ -56,14 +56,14 @@ export default function Unshorten() {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 text-center drop-shadow-lg">
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-950 mb-3 text-center">
         Unshorten URL
       </h1>
-      <p className="text-white/90 text-center mb-8 text-base sm:text-lg drop-shadow-md">
+      <p className="text-neutral-600 text-center mb-8 text-base sm:text-lg">
         Reveal the original destination of shortened links
       </p>
       
-      <div className="rounded-3xl p-4 sm:p-8">
+      <div className="mt-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -71,35 +71,26 @@ export default function Unshorten() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Enter short code or URL (e.g., abc123)"
+              aria-label="Short code or URL"
               required
-              className="glass-input flex-1 min-h-[56px] h-[56px] px-4"
+              className="light-input min-w-0 flex-1 min-h-[56px] h-[56px] px-4"
             />
             <button
               type="submit"
               disabled={loading}
-              className="glass-btn relative overflow-hidden w-full sm:w-auto sm:min-w-[120px] min-h-[56px] h-[56px] font-semibold disabled:opacity-50"
+              className="glass-btn px-5 w-full sm:w-auto sm:min-w-[120px] min-h-[56px] h-[56px] font-semibold disabled:opacity-50"
             >
-              <div 
-                className="absolute inset-0 opacity-20 pointer-events-none"
-                style={{
-                  backgroundImage: "url(/grain.png)",
-                  backgroundSize: "200px 200px",
-                  backgroundRepeat: "repeat"
-                }}
-              />
-              <span className="relative z-10">
-                {loading ? <CircularProgress size={20} sx={{ color: "white" }} /> : "Unshorten"}
-              </span>
+              <PendingAction pending={loading} label="Unshortening link">Unshorten</PendingAction>
             </button>
           </div>
         </form>
 
         {urlData && (
           <div className="mt-6 space-y-4">
-            <div className="glass-panel rounded-xl p-4">
+            <div className="border border-neutral-200 bg-neutral-50 rounded-xl p-4">
               <div className="mb-4 text-center">
-                <div className="mb-2 text-sm text-white/60">Original URL</div>
-                <div className="break-all text-lg font-semibold text-white">
+                <div className="mb-2 text-sm text-neutral-600">Original URL</div>
+                <div className="break-all text-lg font-semibold text-neutral-950">
                   {urlData.originalUrl}
                 </div>
               </div>
@@ -116,16 +107,16 @@ export default function Unshorten() {
               </div>
             </div>
             
-            <div className="glass-panel space-y-2 rounded-xl p-4">
+            <div className="border border-neutral-200 bg-neutral-50 space-y-2 rounded-xl p-4">
               <div>
-                <span className="text-sm text-white/60">Short Code:</span>
-                <div className="break-all font-mono text-white">
+                <span className="text-sm text-neutral-600">Short Code:</span>
+                <div className="break-all font-mono text-neutral-950">
                   {urlData.shortCode}
                 </div>
               </div>
               <div>
-                <span className="text-sm text-white/60">Created:</span>
-                <div className="text-white">
+                <span className="text-sm text-neutral-600">Created:</span>
+                <div className="text-neutral-950">
                   {new Date(urlData.createdAt).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
@@ -138,12 +129,12 @@ export default function Unshorten() {
         )}
 
         {error && (
-          <div className="mt-4 p-4 bg-red-500/90 backdrop-blur-md border border-red-400/50 rounded-xl text-white text-sm font-medium">
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
             {error}
           </div>
         )}
       </div>
-      <p className="mt-6 text-center text-white/90 text-sm max-w-xl mx-auto drop-shadow-md">
+      <p className="mt-6 text-center text-neutral-600 text-sm max-w-xl mx-auto">
         Enter a short code or full URL to see the original destination URL before clicking.
       </p>
     </div>

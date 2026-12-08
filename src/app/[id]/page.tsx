@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import cache from "@/lib/cache";
+import { recordClickForUrl } from "@/lib/analytics";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -11,24 +12,16 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const urlData = await prisma.url.findFirst({
+    where: { OR: [{ shortCode: id }, { customAlias: id }] },
+    select: { id: true },
+  });
 
-  const cachedUrl = await cache.get(id);
-  if (!cachedUrl) {
-    const urlData = await prisma.url.findUnique({
-      where: { shortCode: id },
-    });
-
-    if (!urlData) {
-      notFound();
-    }
-
-    await cache.set(id, urlData.originalUrl);
+  if (!urlData) {
+    notFound();
   }
 
   return { robots: { index: false, follow: false } };
-}
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export default async function Page({
@@ -38,31 +31,20 @@ export default async function Page({
 }) {
   const { id } = await params;
 
-  const cachedUrl = await cache.get(id);
-
-
-  if (cachedUrl) {
-    await prisma.url.update({
-      where: { shortCode: id },
-      data: {
-        clicks: {
-          increment: 1,
-        },
-      },
-    });
-
-    redirect(cachedUrl as string);
-  }
-
-  const urlData = await prisma.url.findUnique({
-    where: { shortCode: id },
+  const urlData = await prisma.url.findFirst({
+    where: { OR: [{ shortCode: id }, { customAlias: id }] },
+    select: { id: true, originalUrl: true, userId: true, prefix: true },
   });
 
   if (!urlData) {
     notFound();
   }
 
-  await cache.set(id, urlData.originalUrl);
+  const reqHeaders = await headers();
+  void prisma.url
+    .update({ where: { id: urlData.id }, data: { clicks: { increment: 1 } } })
+    .catch(() => {});
+  recordClickForUrl(urlData, reqHeaders);
 
   redirect(urlData.originalUrl);
 }

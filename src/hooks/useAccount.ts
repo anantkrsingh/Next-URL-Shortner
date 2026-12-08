@@ -8,6 +8,10 @@ import { useAuthStore, type AuthUser } from "@/store/useAuthStore";
 export type RecentLink = {
   id: string;
   shortCode: string;
+  customAlias?: string | null;
+  prefix?: string | null;
+  domainId?: string | null;
+  domainHostname?: string | null;
   originalUrl: string;
   clicks: number;
   createdAt: string;

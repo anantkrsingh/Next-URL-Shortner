@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 export default function UnshortenPage() {
   return (
-    <div className="relative flex min-h-[78vh] items-center justify-center px-4 pt-32 pb-16">
-      <div className="glass-panel relative z-10 w-full max-w-3xl p-6 sm:p-10">
+    <div className="flex min-h-[78vh] items-center justify-center bg-neutral-50 px-4 pt-28 pb-16">
+      <div className="w-full max-w-3xl rounded-3xl border border-neutral-200 bg-white p-6 text-neutral-950 shadow-sm sm:p-10">
         <Unshorten />
       </div>
     </div>

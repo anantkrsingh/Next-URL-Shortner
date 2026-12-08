@@ -74,11 +74,7 @@ body {
 }
 
 .glass-nav {
-  background: rgba(6, 8, 20, 0.55);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  background: #fff;
 }
 
 .glass-input {
@@ -98,33 +94,102 @@ body {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
 
+/* Light surface input (shadcn Input look), for white cards. */
+.light-input {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  color: #0a0a0a;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.light-input::placeholder {
+  color: #a3a3a3;
+}
+
+.light-input:focus {
+  outline: none;
+  border-color: #2c5ff6;
+  box-shadow: 0 0 0 3px rgba(44, 95, 246, 0.2);
+}
+
+/* Legacy class: matches <Button> primary so older call sites stay consistent. */
 .glass-btn {
-  background: linear-gradient(
-    135deg,
-    #2563eb,
-    #7c3aed
-  );
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #2c5ff6;
   color: #fff;
-  border-radius: 0.9rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: background-color 200ms;
 }
 
 .glass-btn:hover {
-  background: linear-gradient(135deg, #1d4ed8, #6d28d9);
+  background: #1f4cdb;
+}
+
+.glass-btn:active {
+  background: #183cb3;
+  box-shadow: none;
 }
 
 .glass-btn:disabled {
-  opacity: 0.75 !important;
+  opacity: 0.6 !important;
+}
+
+/* Signature gradient, used on rounded section cards (hero, home sections, page shells). */
+.section-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% -5%, rgba(124, 58, 237, 0.45), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 0% 45%, rgba(6, 182, 212, 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 100% 100%, rgba(217, 70, 239, 0.25), transparent 70%),
+    #0b0e1f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background: url(/grain.png) 0 0 / 180px;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-panel,
-  .glass-float,
-  .glass-nav {
+  .section-card,
+  .glass-float {
     background: #141726;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+/* Doodle art from /public/doodles (black line SVGs), tinted with currentColor via mask. */
+.doodle {
+  display: block;
+  background-color: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+
+/* Hero background doodles: slow drift, keeps each doodle's own rotation. */
+.doodle-float {
+  transform: rotate(var(--r, 0deg));
+  animation: doodle-float 7s ease-in-out infinite;
+}
+
+@keyframes doodle-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

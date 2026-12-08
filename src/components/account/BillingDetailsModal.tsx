@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
 import { FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
@@ -139,38 +140,38 @@ export default function BillingDetailsModal({
     }
   };
 
-  const fieldClass = "w-full glass-input px-3.5 py-2.5 text-sm disabled:opacity-60";
-  const labelClass = "mb-1 block text-xs font-semibold text-white/70";
+  const fieldClass = "w-full light-input px-3.5 py-2.5 text-sm disabled:opacity-60";
+  const labelClass = "mb-1 block text-xs font-semibold text-neutral-600";
 
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="billing-modal-title"
-        className="glass-float relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 sm:p-8"
+        className="relative border border-neutral-200 bg-white shadow-xl max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 sm:p-8"
       >
         <button
           type="button"
           onClick={onClose}
           autoFocus
-          className="absolute top-3 right-3 rounded-lg p-3 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute top-3 right-3 rounded-lg p-3 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
           aria-label="Close"
         >
           <FiX className="h-5 w-5" />
         </button>
 
-        <h2 id="billing-modal-title" className="pr-10 text-xl font-bold text-white">
+        <h2 id="billing-modal-title" className="pr-10 text-xl font-bold text-neutral-900">
           {isEditing ? "Billing details" : "Confirm your purchase"}
         </h2>
-        <p className="mt-1 text-sm text-white/60">
+        <p className="mt-1 text-sm text-neutral-500">
           {plan.name} · billed {billingCycle}
         </p>
 
         {isLoading ? (
-          <p className="mt-8 text-sm text-white/60">Loading…</p>
+          <p className="mt-8 text-sm text-neutral-500"><ProgressIndicator label="Loading" /></p>
         ) : isEditing ? (
           <form onSubmit={handleSave} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -273,13 +274,13 @@ export default function BillingDetailsModal({
               />
             </div>
 
-            <label className="flex items-center gap-2 pt-1 text-sm text-white/80">
+            <label className="flex items-center gap-2 pt-1 text-sm text-neutral-700">
               <input
                 type="checkbox"
                 checked={form.isBusiness}
                 onChange={(e) => updateField("isBusiness", e.target.checked)}
                 disabled={saveBillingDetails.isPending}
-                className="h-4 w-4 rounded border-white/30 bg-white/10 accent-blue-500"
+                className="h-4 w-4 rounded border-neutral-300 bg-neutral-100 accent-[#2c5ff6]"
               />
               Purchasing as a business
             </label>
@@ -300,7 +301,7 @@ export default function BillingDetailsModal({
             )}
 
             {formError && (
-              <p className="rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-200">{formError}</p>
+              <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{formError}</p>
             )}
 
             <div className="flex items-center gap-3 pt-2">
@@ -313,7 +314,7 @@ export default function BillingDetailsModal({
                     setIsEditing(false);
                   }}
                   disabled={saveBillingDetails.isPending}
-                  className="glass-input px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="light-input px-5 py-2.5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
                 >
                   Cancel
                 </button>
@@ -323,19 +324,19 @@ export default function BillingDetailsModal({
                 disabled={saveBillingDetails.isPending}
                 className="glass-btn px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
-                {saveBillingDetails.isPending ? "Saving…" : "Save & continue"}
+                <PendingAction pending={saveBillingDetails.isPending} label="Saving…">Save & continue</PendingAction>
               </button>
             </div>
           </form>
         ) : billingDetails ? (
           <div className="mt-6 space-y-6">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 text-sm text-white/80">
-                  <p className="font-semibold text-white">{billingDetails.fullName}</p>
-                  <p className="text-white/60">{billingDetails.email}</p>
-                  <p className="text-white/60">{billingDetails.phone}</p>
-                  <p className="mt-2 text-white/60">
+                <div className="min-w-0 text-sm text-neutral-700">
+                  <p className="font-semibold text-neutral-900">{billingDetails.fullName}</p>
+                  <p className="text-neutral-500">{billingDetails.email}</p>
+                  <p className="text-neutral-500">{billingDetails.phone}</p>
+                  <p className="mt-2 text-neutral-500">
                     {billingDetails.addressLine1}
                     {billingDetails.addressLine2 ? `, ${billingDetails.addressLine2}` : ""}
                     <br />
@@ -344,7 +345,7 @@ export default function BillingDetailsModal({
                     {billingDetails.country}
                   </p>
                   {billingDetails.isBusiness && (
-                    <p className="mt-2 text-white/60">
+                    <p className="mt-2 text-neutral-500">
                       GSTIN: <span className="font-mono">{billingDetails.gstNumber}</span>
                     </p>
                   )}
@@ -352,36 +353,36 @@ export default function BillingDetailsModal({
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="shrink-0 text-sm font-semibold text-blue-300 hover:text-blue-200"
+                  className="shrink-0 text-sm font-semibold text-[#2c5ff6] hover:text-[#1f4cdb]"
                 >
                   Edit
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold tracking-wide text-white/60 uppercase">
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+              <p className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
                 Order summary
               </p>
               <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-white/70">
+                <span className="text-neutral-600">
                   {plan.name} ({billingCycle === "yearly" ? "12 months, billed now" : "1 month"})
                 </span>
-                <span className="font-semibold text-white">₹{price?.toLocaleString("en-IN")}</span>
+                <span className="font-semibold text-neutral-900">₹{price?.toLocaleString("en-IN")}</span>
               </div>
               {billingCycle === "yearly" && plan.inr && (
-                <p className="mt-1 text-xs text-white/60">
+                <p className="mt-1 text-xs text-neutral-500">
                   ₹{plan.inr.yearlyMonthly.toLocaleString("en-IN")}/mo equivalent
                 </p>
               )}
-              <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-sm font-bold">
-                <span className="text-white">Total</span>
-                <span className="text-white">₹{price?.toLocaleString("en-IN")}</span>
+              <div className="mt-2 flex items-center justify-between border-t border-neutral-200 pt-2 text-sm font-bold">
+                <span className="text-neutral-900">Total</span>
+                <span className="text-neutral-900">₹{price?.toLocaleString("en-IN")}</span>
               </div>
             </div>
 
             {checkoutError && (
-              <p className="rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-200">
+              <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
                 {checkoutError}
               </p>
             )}
@@ -392,7 +393,7 @@ export default function BillingDetailsModal({
               disabled={checkout.isPending}
               className="glass-btn w-full px-5 py-3 font-semibold disabled:opacity-60"
             >
-              {checkout.isPending ? "Starting checkout…" : "Pay now"}
+              <PendingAction pending={checkout.isPending} label="Starting checkout…">Pay now</PendingAction>
             </button>
           </div>
         ) : null}

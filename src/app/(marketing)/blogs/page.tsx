@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FiArrowRight, FiClock } from "react-icons/fi";
 
 export const metadata: Metadata = {
   title: "Blogs | Tinyur",
@@ -104,66 +105,58 @@ export default function BlogsPage() {
     },
   ];
 
+  const [featured, ...articles] = blogs;
+
   return (
-    <div className="min-h-screen p-4 relative overflow-hidden pt-24 pb-16">
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl sm:text-6xl font-bold text-white mb-6 tracking-tight">
-            TinyUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500">Blog</span>
-          </h1>
-          <p className="text-xl text-white/70 max-w-2xl mx-auto">
-            Insights on URL shortening, link management, and digital marketing strategies
+    <div className="min-h-screen bg-neutral-50 px-5 pt-28 pb-16 text-neutral-950 sm:px-8 sm:pb-24">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-10 max-w-2xl sm:mb-12">
+          <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">TinyUR Blog</h1>
+          <p className="text-lg leading-relaxed text-neutral-600">
+            Guides to shortening, sharing, and measuring links across the web.
           </p>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {blogs.map((blog, index) => (
-            <Link prefetch={false}
-              key={index}
+        <Link
+          prefetch={false}
+          href={featured.href}
+          className="group mb-10 flex flex-col justify-between gap-8 rounded-3xl border border-blue-200 bg-blue-50 p-6 transition-colors hover:border-blue-400 sm:p-10 md:flex-row md:items-end"
+        >
+          <div className="max-w-2xl">
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <span className="font-semibold text-blue-800">Featured guide</span>
+              <span className="inline-flex items-center gap-1.5 text-neutral-600">
+                <FiClock aria-hidden="true" /> {featured.readTime}
+              </span>
+            </div>
+            <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl">{featured.title}</h2>
+            <p className="leading-relaxed text-neutral-700">{featured.description}</p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-blue-800">
+            Read guide <FiArrowRight aria-hidden="true" className="size-4 transition-transform motion-safe:group-hover:translate-x-1" />
+          </span>
+        </Link>
+
+        <h2 className="mb-5 text-2xl font-bold tracking-tight">More guides</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.map((blog) => (
+            <Link
+              prefetch={false}
+              key={blog.href}
               href={blog.href}
-              className="glass-panel group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1"
+              className="group flex flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm transition-colors hover:border-blue-300"
             >
-              {/* Animated gradient on hover */}
-              <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                style={{
-                  background: "radial-gradient(circle at top right, rgba(59, 130, 246, 0.1) 0%, transparent 60%)"
-                }}
-              />
-
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                    blog.category === "URL Shortening" 
-                      ? "text-blue-400 bg-blue-500/10 border border-blue-500/30" 
-                      : "text-purple-400 bg-purple-500/10 border border-purple-500/30"
-                  }`}>
-                    {blog.category}
-                  </span>
-                  <span className="text-xs text-white/40 font-mono">
-                    {blog.readTime}
-                  </span>
-                </div>
-
-                <h2 className="text-xl font-bold text-white mb-3 group-hover:text-blue-300 transition-colors line-clamp-2">
-                  {blog.title}
-                </h2>
-
-                <p className="text-white/60 leading-relaxed mb-6 text-sm line-clamp-3">
-                  {blog.description}
-                </p>
-
-                <div className="flex items-center text-sm font-semibold text-blue-400 group-hover:text-blue-300 transition-colors">
-                  Read more
-                  <svg className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </div>
+              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                <span className="font-semibold text-blue-800">{blog.category}</span>
+                <span className="inline-flex items-center gap-1.5 text-neutral-600">
+                  <FiClock aria-hidden="true" /> {blog.readTime}
+                </span>
               </div>
-
-              {/* Corner accent */}
-              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/20 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <h3 className="mb-2 text-xl font-bold leading-tight group-hover:text-blue-800">{blog.title}</h3>
+              <p className="mb-5 text-sm leading-relaxed text-neutral-600">{blog.description}</p>
+              <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-blue-800">
+                Read guide <FiArrowRight aria-hidden="true" className="size-4 transition-transform motion-safe:group-hover:translate-x-1" />
+              </span>
             </Link>
           ))}
         </div>
@@ -171,5 +164,3 @@ export default function BlogsPage() {
     </div>
   );
 }
-
-

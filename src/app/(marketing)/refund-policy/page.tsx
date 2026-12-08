@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RefundPolicyPage() {
   return (
     <div className="min-h-screen px-4 py-12 pt-28">
-      <div className="glass-panel glass-doc mx-auto max-w-4xl rounded-2xl p-8 md:p-12">
+      <div className="section-card glass-doc mx-auto max-w-4xl rounded-[2rem] p-8 md:p-12">
         <Link prefetch={false} href="/" className="mb-6 inline-block font-medium text-blue-600 hover:text-blue-700">
           ← Back to Home
         </Link>

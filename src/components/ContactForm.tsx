@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingAction } from "@/components/ui/progress-indicator";
 import { FormEvent, useState } from "react";
 import { useSendContactMessage } from "@/hooks/useContact";
 
@@ -32,7 +33,7 @@ export default function ContactForm() {
   };
 
   const fieldClass =
-    "w-full glass-input px-4 py-2.5 disabled:opacity-60";
+    "w-full light-input px-4 py-2.5 disabled:opacity-60";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -115,7 +116,7 @@ export default function ContactForm() {
         disabled={loading}
         className="glass-btn w-fit px-6 py-2.5 font-semibold disabled:opacity-60"
       >
-        {loading ? "Sending…" : "Send message"}
+        <PendingAction pending={loading} label="Sending…">Send message</PendingAction>
       </button>
     </form>
   );

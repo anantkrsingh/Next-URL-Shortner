@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { FiActivity, FiBarChart2, FiChevronDown, FiCode, FiLink, FiShield, FiTag, FiZap } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle, SectionCard } from "@/components/ui/card";
+
 const faqs = [
   {
     q: "Is TinyUR free to use?",
@@ -45,55 +50,55 @@ export default function HomeSections() {
   };
 
   return (
-    <>
+    <div className="bg-white pb-16 sm:pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <section className="px-4 py-16">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="mb-4 text-center text-3xl font-bold text-white md:text-4xl">
+      <section className="border-t border-neutral-200 px-6 py-14 sm:px-10 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mb-4 text-center text-3xl font-bold text-neutral-950 md:text-4xl">
             Why Choose TinyUR?
           </h2>
-          <p className="mx-auto mb-12 max-w-2xl text-center text-white/65">
+          <p className="mx-auto mb-12 max-w-2xl text-center text-neutral-600">
             A free URL shortener with custom aliases, click counts, an unshorten
             preview, and a public API — built for sharing on the web and in apps.
           </p>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             <Feature
-              color="bg-blue-500"
+              icon={FiZap}
               title="Lightning Fast"
               body="Shorten URLs instantly and redirect visitors quickly. Built for everyday sharing without extra steps."
             />
             <Feature
-              color="bg-green-500"
+              icon={FiShield}
               title="HTTPS & Privacy-Minded"
               body="Links are served over HTTPS. We do not sell your personal data. Advertising partners may use cookies as described in our policies."
             />
             <Feature
-              color="bg-purple-500"
+              icon={FiTag}
               title="Custom Aliases"
               body="Create memorable short links that match a campaign, product, or brand instead of a random string."
             />
             <Feature
-              color="bg-orange-500"
+              icon={FiBarChart2}
               title="Click Analytics"
               body="Track how many times a shortened link has been clicked using the built-in click counter."
             />
             <Feature
-              color="bg-red-500"
+              icon={FiCode}
               title="Developer API"
               body="Integrate URL shortening into your apps with a simple REST API. Docs are available on the site."
             />
             <Feature
-              color="bg-indigo-500"
+              icon={FiLink}
               title="Always Free Core Tools"
               body="Shorten, unshorten, and count clicks at no charge. No premium paywall for the basic workflow."
             />
             <Feature
-              color="bg-teal-500"
+              icon={FiActivity}
               title="99.99% Uptime Guarantee"
               body="Your short links stay live and redirect reliably, backed by a 99.99% uptime guarantee on paid plans."
             />
@@ -101,15 +106,15 @@ export default function HomeSections() {
         </div>
       </section>
 
-      <section className="px-4 py-16">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-4 text-center text-3xl font-bold text-white md:text-4xl">
+      <section className="border-t border-neutral-200 px-6 py-14 sm:px-10 md:py-20 bg-neutral-50">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mb-4 text-center text-3xl font-bold text-neutral-950 md:text-4xl">
             Shorten a URL in 3 steps
           </h2>
-          <p className="mb-12 text-center text-white/65">
+          <p className="mb-12 text-center text-neutral-600">
             No account required. Paste, optionally customize, then copy and share.
           </p>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3">
             <Step
               n="1"
               title="Paste your long URL"
@@ -129,12 +134,12 @@ export default function HomeSections() {
         </div>
       </section>
 
-      <section className="px-4 py-16">
-        <div className="glass-panel mx-auto max-w-4xl p-8 md:p-10">
-          <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
+      <section className="border-t border-neutral-200 px-6 py-14 sm:px-10 md:py-20">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="mb-6 text-3xl font-bold text-neutral-950 md:text-4xl">
             What is a URL shortener?
           </h2>
-          <div className="space-y-4 leading-relaxed text-white/75">
+          <div className="space-y-4 leading-relaxed text-neutral-700">
             <p>
               A URL shortener turns a long web address into a compact link that is
               easier to share. Product pages, tracking parameters, and nested
@@ -159,9 +164,9 @@ export default function HomeSections() {
         </div>
       </section>
 
-      <section className="px-4 py-16">
+      <section className="border-t border-neutral-200 px-6 py-14 sm:px-10 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mb-12 text-center text-3xl font-bold text-white md:text-4xl">
+          <h2 className="mb-12 text-center text-3xl font-bold text-neutral-950 md:text-4xl">
             Popular ways people use TinyUR
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -193,68 +198,84 @@ export default function HomeSections() {
         </div>
       </section>
 
-      <section className="px-4 py-16">
+      <section className="border-t border-neutral-200 px-6 py-14 sm:px-10 md:py-20 bg-neutral-50">
         <div className="mx-auto max-w-3xl">
-          <h2 className="mb-4 text-center text-3xl font-bold text-white md:text-4xl">
+          <h2 className="mb-4 text-center text-3xl font-bold text-neutral-950 md:text-4xl">
             Frequently asked questions
           </h2>
-          <p className="mb-10 text-center text-white/65">
+          <p className="mb-10 text-center text-neutral-600">
             Quick answers about TinyUR, short links, and how the service works.
           </p>
           <div className="space-y-3">
             {faqs.map((item) => (
               <details
                 key={item.q}
-                className="glass-panel group rounded-xl px-5 py-4"
+                className="group rounded-2xl border border-neutral-200 bg-white px-5 py-4"
               >
-                <summary className="list-none font-semibold text-white">
+                <summary className="flex list-none items-center justify-between gap-4 font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
                   {item.q}
+                  <FiChevronDown aria-hidden="true" className="shrink-0 text-neutral-600 group-open:rotate-180" />
                 </summary>
-                <p className="mt-3 leading-relaxed text-white/70">{item.a}</p>
+                <p className="mt-3 leading-relaxed text-neutral-600">{item.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
-    </>
+
+      <SectionCard className="mt-12 w-[calc(100%_-_2rem)] max-w-6xl text-center sm:w-[calc(100%_-_5rem)]">
+        <h2 className="mb-4 text-3xl font-bold text-white md:text-5xl">Ready to share smarter links?</h2>
+        <p className="mx-auto mb-8 max-w-xl text-white/65">
+          Create a free account for branded domains, link history, and detailed click analytics.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button asChild>
+            <Link prefetch={false} href="/signup">Get started</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link prefetch={false} href="/pricing">Learn more</Link>
+          </Button>
+        </div>
+      </SectionCard>
+    </div>
   );
 }
 
 function Feature({
-  color,
+  icon: Icon,
   title,
   body,
 }: {
-  color: string;
+  icon: typeof FiZap;
   title: string;
   body: string;
 }) {
   return (
-    <div className="glass-panel rounded-2xl p-6">
-      <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-lg ${color}`}>
-        <span className="text-lg font-bold text-white">{title.charAt(0)}</span>
+    <Card className="gap-2 rounded-2xl border-neutral-200 bg-white text-neutral-950">
+      <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+        <Icon aria-hidden="true" className="size-5" />
       </div>
-      <h3 className="mb-2 text-xl font-bold text-white">{title}</h3>
-      <p className="text-white/70">{body}</p>
-    </div>
+      <CardTitle>{title}</CardTitle>
+      <CardDescription className="text-neutral-600">{body}</CardDescription>
+    </Card>
   );
 }
 
 function Step({ n, title, body }: { n: string; title: string; body: string }) {
   return (
-    <div className="glass-panel rounded-2xl p-6">
-      <div className="mb-3 text-3xl font-black text-blue-300">{n}</div>
-      <h3 className="mb-2 text-xl font-bold text-white">{title}</h3>
-      <p className="text-white/70">{body}</p>
-    </div>
+    <Card className="gap-2 rounded-2xl border-neutral-200 bg-white text-neutral-950">
+      <div className="mb-1 text-3xl font-bold text-blue-700">{n}</div>
+      <CardTitle>{title}</CardTitle>
+      <CardDescription className="text-neutral-600">{body}</CardDescription>
+    </Card>
   );
 }
 
 function UseCase({ title, body }: { title: string; body: string }) {
   return (
-    <div className="glass-panel rounded-2xl p-6">
-      <h3 className="mb-2 text-lg font-bold text-white">{title}</h3>
-      <p className="text-white/70">{body}</p>
-    </div>
+    <Card className="gap-2 rounded-2xl border-neutral-200 bg-white text-neutral-950">
+      <CardTitle className="text-lg">{title}</CardTitle>
+      <CardDescription className="text-neutral-600">{body}</CardDescription>
+    </Card>
   );
 }

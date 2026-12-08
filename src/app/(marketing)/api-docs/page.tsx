@@ -1,4 +1,4 @@
-import ApiDocsClient from "@/components/api-docs-client";
+import ApiDocsClient, { type Endpoint } from "@/components/api-docs-client";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -64,11 +64,15 @@ export const metadata: Metadata = {
   },
 };
 
-const endpoints = [
+const endpoints: Endpoint[] = [
   {
     title: "Shorten URL",
     method: "POST",
     endpoint: "/api/shorten",
+    requestExample: {
+      url: "https://example.com/very-long-url",
+      customAlias: "my-custom-alias",
+    },
     description:
       "Create a short URL from a long URL with optional custom alias. Pass a personal API key (Account → API in your dashboard) as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
     parameters: [
@@ -106,26 +110,90 @@ const endpoints = [
       },
     },
   },
+  {
+    title: "Create a prefixed link",
+    method: "POST",
+    endpoint: "/api/links/prefix",
+    note: "Only for Pro users",
+    successStatus: 201,
+    description:
+      "Create a short link with a path prefix, such as https://tinyur.in/launch/spring-sale. This endpoint requires an active paid subscription. Use a Bearer API key for external requests or sign in to test it in the browser.",
+    requestExample: {
+      originalUrl: "https://example.com/spring-sale",
+      prefix: "launch",
+      customAlias: "spring-sale",
+    },
+    parameters: [
+      {
+        name: "Authorization",
+        type: "header",
+        required: false,
+        description: "Use a Bearer API key when sending requests outside a signed-in browser session.",
+        example: "Bearer tur_live_xxxxxxxxxxxxxxxxxxxxxxxx",
+      },
+      {
+        name: "originalUrl",
+        type: "string",
+        required: true,
+        description: "The destination URL, starting with http:// or https://.",
+        example: "https://example.com/spring-sale",
+      },
+      {
+        name: "prefix",
+        type: "string",
+        required: true,
+        description: "The first path segment. Use 2–20 letters, numbers, hyphens, or underscores. Prefixes are lowercased and reserved values are rejected.",
+        example: "launch",
+      },
+      {
+        name: "customAlias",
+        type: "string",
+        required: false,
+        description: "Use 2–30 letters, numbers, hyphens, or underscores. The alias must be unique within the prefix. Omit it to use a generated short code.",
+        example: "spring-sale",
+      },
+      {
+        name: "domainId",
+        type: "string",
+        required: false,
+        description: "Copy this ID from Your domains in your account. The domain must be verified and active.",
+        example: "507f1f77bcf86cd799439011",
+      },
+    ],
+    response: {
+      success: {
+        id: "507f1f77bcf86cd799439012",
+        prefix: "launch",
+        shortCode: "Ab3xY",
+        customAlias: "spring-sale",
+        domainId: null,
+        domainHostname: null,
+        path: "/launch/spring-sale",
+        originalUrl: "https://example.com/spring-sale",
+        clicks: 0,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      error: {
+        error: "An active paid subscription is required for this feature.",
+      },
+    },
+  },
 ];
 
 export default function ApiDocs() {
   return (
-    <>
-      <div className="relative flex min-h-[40vh] items-center justify-center px-4 pt-32 pb-10">
-        <div className="glass-panel w-full max-w-4xl p-8 text-center sm:p-10">
-          <h1 className="mb-3 text-3xl font-bold text-white sm:text-4xl md:text-5xl">
-            API Documentation
-          </h1>
-          <p className="mx-auto max-w-2xl text-base text-white/75 sm:text-lg">
-            Complete guide to integrating the TinyUR URL Shortener API into your applications
+    <div className="min-h-screen bg-neutral-50 px-5 pt-28 pb-16 text-neutral-950 sm:px-8 sm:pb-24">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-10 max-w-2xl sm:mb-12">
+          <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">API Documentation</h1>
+          <p className="text-lg leading-relaxed text-neutral-600">
+            Integrate URL shortening into your application. Review the endpoints, request parameters,
+            and response examples, or send a test request from this page.
           </p>
-        </div>
+        </header>
+        <ApiDocsClient endpoints={endpoints} />
       </div>
-      <div className="px-4 py-16">
-        <div className="glass-panel mx-auto max-w-6xl p-4 sm:p-8">
-          <ApiDocsClient endpoints={endpoints} />
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

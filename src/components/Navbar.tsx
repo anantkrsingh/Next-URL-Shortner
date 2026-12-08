@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import AuthNav from "@/components/AuthNav";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export default function Navbar() {
+  const user = useAuthStore((s) => s.user);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const [isMobileResourcesOpen, setIsMobileResourcesOpen] = useState(false);
@@ -45,137 +48,103 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="glass-nav fixed top-0 right-0 left-0 z-50 px-6 py-3 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Logo/Brand */}
-          <Link prefetch={false} href="/" className="text-white font-bold text-2xl hover:opacity-80 transition-opacity" onClick={closeMenu}>
-            TinyUR
-          </Link>
-          
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-6">
-            <Link prefetch={false}
-              href="/pricing"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">Pricing</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
-            <Link prefetch={false}
-              href="/api-docs"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">API Docs</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
+      <nav className="glass-nav fixed top-0 right-0 left-0 z-50 px-6 py-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
+          {/* Left: logo + links */}
+          <div className="flex items-center gap-8">
+            <Link prefetch={false} href="/" className="shrink-0 hover:opacity-80 transition-opacity" onClick={closeMenu}>
+              <Image src="/icon.png" alt="TinyUR home" width={36} height={36} priority />
             </Link>
 
-            {/* Resources Dropdown */}
-            <div 
-              className="relative" 
-              ref={dropdownRef}
-              onMouseEnter={() => setIsResourcesOpen(true)}
-              onMouseLeave={() => setIsResourcesOpen(false)}
-            >
-              <button
-                type="button"
-                // Mouse already opens on hover; detail === 0 means Enter/Space.
-                onClick={(e) => e.detail === 0 && setIsResourcesOpen((open) => !open)}
-                aria-haspopup="menu"
-                aria-expanded={isResourcesOpen}
-                className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2 flex items-center gap-1"
+            <div className="hidden lg:flex items-center gap-1">
+              {!user && <NavLink href="/pricing">Pricing</NavLink>}
+              <NavLink href="/api-docs">API Docs</NavLink>
+
+              {/* Resources Dropdown */}
+              <div
+                className="relative"
+                ref={dropdownRef}
+                onMouseEnter={() => setIsResourcesOpen(true)}
+                onMouseLeave={() => setIsResourcesOpen(false)}
               >
-                <span className="relative z-10">Resources</span>
-                <svg 
-                  className={`w-4 h-4 relative z-10 transition-transform duration-300 ${isResourcesOpen ? 'rotate-180' : ''}`} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
+                <button
+                  type="button"
+                  // Mouse already opens on hover; detail === 0 means Enter/Space.
+                  onClick={(e) => e.detail === 0 && setIsResourcesOpen((open) => !open)}
+                  aria-haspopup="menu"
+                  aria-expanded={isResourcesOpen}
+                  className={`${navLinkClass} flex items-center gap-1`}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-                <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-              </button>
-              
-              {/* Dropdown Menu */}
-              <div 
-                className={`absolute top-full right-0 pt-2 transition-all duration-300 ${
-                  isResourcesOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
-                }`}
-              >
-                <div className="glass-float relative z-10 w-48 overflow-hidden rounded-xl">
-                  {/* Arrow pointing upwards */}
-                  <div className="absolute -top-2 right-4 w-4 h-4 bg-black/90 border-l border-t border-white/20 transform rotate-45"></div>
-                  
-                  <Link prefetch={false}
-                    href="/blogs"
-                    className="block px-4 py-3 text-white hover:bg-white/10 transition-colors border-b border-white/10 relative z-10"
+                  Resources
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-300 ${isResourcesOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    Blogs
-                  </Link>
-                  <Link prefetch={false}
-                    href="/about-us"
-                    className="block px-4 py-3 text-white hover:bg-white/10 transition-colors relative z-10"
-                  >
-                    About Us
-                  </Link>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <div
+                  className={`absolute top-full left-0 pt-2 transition-all duration-300 ${
+                    isResourcesOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+                  }`}
+                >
+                  <div className="w-48 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-1 shadow-lg">
+                    <Link prefetch={false} href="/blogs" className="block rounded-xl px-4 py-2.5 text-sm text-neutral-900 hover:bg-neutral-100 transition-colors">
+                      Blogs
+                    </Link>
+                    <Link prefetch={false} href="/about-us" className="block rounded-xl px-4 py-2.5 text-sm text-neutral-900 hover:bg-neutral-100 transition-colors">
+                      About Us
+                    </Link>
+                  </div>
                 </div>
               </div>
+
+              <NavLink href="/unshorten">Unshorten</NavLink>
+              <NavLink href="/click-counter">Click Counter</NavLink>
+              <NavLink href="/contact">Contact</NavLink>
             </div>
-            
-            <Link prefetch={false}
-              href="/unshorten"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">Unshorten</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
-            <Link prefetch={false}
-              href="/click-counter"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">Click Counter</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
-            <Link prefetch={false}
-              href="/contact"
-              className="relative text-white font-semibold transition-colors overflow-hidden group px-3 py-2"
-            >
-              <span className="relative z-10">Contact</span>
-              <span className="absolute inset-0 bg-white/20 rounded-none transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></span>
-            </Link>
+          </div>
+
+          {/* Right: actions */}
+          <div className="hidden lg:flex items-center gap-3">
             <AuthNav />
           </div>
 
           {/* Hamburger Menu Button */}
           <button
             onClick={toggleMenu}
-            className="lg:hidden text-white p-3 z-50"
+            className="lg:hidden text-neutral-900 p-3 z-50"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
           >
             <div className="w-6 h-5 flex flex-col justify-between">
-              <span className={`block h-0.5 w-full bg-white transition-all duration-300 ${isMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
-              <span className={`block h-0.5 w-full bg-white transition-all duration-300 ${isMenuOpen ? 'opacity-0' : ''}`}></span>
-              <span className={`block h-0.5 w-full bg-white transition-all duration-300 ${isMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
+              <span className={`block h-0.5 w-full bg-neutral-900 transition-all duration-300 ${isMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
+              <span className={`block h-0.5 w-full bg-neutral-900 transition-all duration-300 ${isMenuOpen ? 'opacity-0' : ''}`}></span>
+              <span className={`block h-0.5 w-full bg-neutral-900 transition-all duration-300 ${isMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
             </div>
           </button>
         </div>
       </nav>
 
       {/* Full-Screen Mobile Menu */}
-      <div className={`fixed inset-0 z-40 bg-[#060814]/70 backdrop-blur-2xl transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+      <div className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-sm transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
         <div className={`flex flex-col items-center justify-center h-full gap-8 transition-all duration-700 ${isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-          <Link prefetch={false}
-            href="/pricing"
-            onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
-          >
-            Pricing
-          </Link>
+          {!user && (
+            <Link prefetch={false}
+              href="/pricing"
+              onClick={closeMenu}
+              className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors"
+            >
+              Pricing
+            </Link>
+          )}
           <Link prefetch={false}
             href="/api-docs"
             onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+            className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors"
           >
             API Docs
           </Link>
@@ -186,7 +155,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleMobileResources}
               aria-expanded={isMobileResourcesOpen}
-              className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors flex items-center gap-2"
+              className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors flex items-center gap-2"
             >
               Resources
               <svg 
@@ -203,14 +172,14 @@ export default function Navbar() {
               <Link prefetch={false}
                 href="/blogs"
                 onClick={closeMenu}
-                className="text-white text-3xl font-semibold hover:text-blue-400 transition-colors"
+                className="text-neutral-900 text-3xl font-semibold hover:text-[#2c5ff6] transition-colors"
               >
                 Blogs
               </Link>
               <Link prefetch={false}
                 href="/about-us"
                 onClick={closeMenu}
-                className="text-white text-3xl font-semibold hover:text-blue-400 transition-colors"
+                className="text-neutral-900 text-3xl font-semibold hover:text-[#2c5ff6] transition-colors"
               >
                 About Us
               </Link>
@@ -220,21 +189,21 @@ export default function Navbar() {
           <Link prefetch={false}
             href="/unshorten"
             onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+            className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors"
           >
             Unshorten
           </Link>
           <Link prefetch={false}
             href="/click-counter"
             onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+            className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors"
           >
             Click Counter
           </Link>
           <Link prefetch={false}
             href="/contact"
             onClick={closeMenu}
-            className="text-white text-4xl font-semibold hover:text-blue-400 transition-colors"
+            className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6] transition-colors"
           >
             Contact
           </Link>
@@ -242,5 +211,16 @@ export default function Navbar() {
         </div>
       </div>
     </>
+  );
+}
+
+const navLinkClass =
+  "rounded-full px-3 py-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100";
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link prefetch={false} href={href} className={navLinkClass}>
+      {children}
+    </Link>
   );
 }

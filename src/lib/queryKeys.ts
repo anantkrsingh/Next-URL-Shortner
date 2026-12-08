@@ -11,6 +11,11 @@ export const queryKeys = {
     billingDetails: ["account", "billing-details"] as const,
     apiKey: ["account", "api-key"] as const,
     domains: ["account", "domains"] as const,
+    analyticsOverview: (days: number, from?: string, to?: string) =>
+      ["account", "analytics", "overview", days, from ?? "", to ?? ""] as const,
+    analyticsUrl: (id: string, days: number, from?: string, to?: string) =>
+      ["account", "analytics", "url", id, days, from ?? "", to ?? ""] as const,
+    prefixedUrls: ["account", "prefixed-urls"] as const,
   },
   payments: {
     orderStatus: (merchantOrderId: string) =>

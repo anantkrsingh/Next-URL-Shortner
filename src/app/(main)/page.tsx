@@ -2,6 +2,7 @@ import Short from "@/components/short";
 import { Metadata } from "next";
 import HomeSections from "@/components/home/sections";
 import RecentLinksSection from "@/components/RecentLinksSection";
+import HeroDoodles from "@/components/home/HeroDoodles";
 export const metadata: Metadata = {
   title: "Tinyur | Free URL Shortener — Create Short Links Instantly",
   description:
@@ -87,14 +88,11 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <div className="relative flex min-h-[78vh] items-center justify-center px-4 pt-32 pb-16">
-        <div className="flex flex-col gap-4 items-center justify-center w-full">
-          <div className="glass-panel relative z-10 w-full max-w-3xl p-6 sm:p-10">
-            <Short />
-          </div>
-          <div className="w-full max-w-3xl">
-            <RecentLinksSection />
-          </div>
+      <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-white px-4 pt-28 pb-16">
+        <HeroDoodles />
+        <div className="relative z-10 w-full max-w-3xl">
+          <Short />
+          <RecentLinksSection />
         </div>
       </div>
       <HomeSections />
