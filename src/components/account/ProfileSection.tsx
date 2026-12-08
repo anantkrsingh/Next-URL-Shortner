@@ -1,12 +1,13 @@
 "use client";
 
+import { PendingAction } from "@/components/ui/progress-indicator";
 import { FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { useUpdateProfile } from "@/hooks/useAccount";
 import type { AccountUser } from "./AccountView";
 
 export default function ProfileSection({ user }: { user: AccountUser }) {
   const [name, setName] = useState(user.name);
-  const [success, setSuccess] = useState(false);
   const updateProfile = useUpdateProfile();
 
   // Fixed locale so the server-rendered string always matches what the
@@ -22,26 +23,25 @@ export default function ProfileSection({ user }: { user: AccountUser }) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSuccess(false);
     try {
       await updateProfile.mutateAsync({ name });
-      setSuccess(true);
-    } catch {
-      // error is surfaced below via updateProfile.error
+      toast.success("Profile updated.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update profile.");
     }
   };
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel rounded-2xl p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-white">Profile management</h2>
-        <p className="mt-1 text-sm text-white/60">
+      <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
+        <h2 className="text-xl font-bold text-neutral-900">Profile management</h2>
+        <p className="mt-1 text-sm text-neutral-500">
           Update the name shown across your account.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 max-w-md space-y-4">
           <div>
-            <label htmlFor="profile-name" className="mb-1 block text-sm font-semibold text-white/80">
+            <label htmlFor="profile-name" className="mb-1 block text-sm font-semibold text-neutral-700">
               Full name
             </label>
             <input
@@ -50,17 +50,14 @@ export default function ProfileSection({ user }: { user: AccountUser }) {
               required
               maxLength={120}
               value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setSuccess(false);
-              }}
+              onChange={(e) => setName(e.target.value)}
               disabled={updateProfile.isPending}
-              className="w-full glass-input px-4 py-2.5 disabled:opacity-60"
+              className="w-full light-input px-4 py-2.5 disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label htmlFor="profile-email" className="mb-1 block text-sm font-semibold text-white/80">
+            <label htmlFor="profile-email" className="mb-1 block text-sm font-semibold text-neutral-700">
               Email address
             </label>
             <input
@@ -68,52 +65,39 @@ export default function ProfileSection({ user }: { user: AccountUser }) {
               type="email"
               value={user.email}
               disabled
-              className="w-full glass-input px-4 py-2.5 opacity-60"
+              className="w-full light-input px-4 py-2.5 opacity-60"
             />
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-neutral-500">
               Contact support to change the email on your account.
             </p>
           </div>
-
-          {updateProfile.isError && (
-            <p className="rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-200">
-              {updateProfile.error instanceof Error
-                ? updateProfile.error.message
-                : "Could not update profile."}
-            </p>
-          )}
-          {success && (
-            <p className="rounded-lg bg-green-500/20 px-4 py-2 text-sm text-green-200">
-              Profile updated.
-            </p>
-          )}
 
           <button
             type="submit"
             disabled={updateProfile.isPending || !dirty || name.trim().length < 2}
             className="glass-btn px-6 py-2.5 font-semibold disabled:opacity-50"
           >
-            {updateProfile.isPending ? "Saving…" : "Save changes"}
+            <PendingAction pending={updateProfile.isPending} label="Saving…">Save changes</PendingAction>
           </button>
         </form>
       </section>
 
-      <section className="glass-panel rounded-2xl p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-white">Account details</h2>
+      <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
+        <h2 className="text-xl font-bold text-neutral-900">Account details</h2>
         <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold tracking-wide text-white/60 uppercase">
+            <dt className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               Sign-in method
             </dt>
-            <dd className="mt-1 text-sm text-white/80 capitalize">
+            <dd className="mt-1 text-sm text-neutral-700 capitalize">
               {user.authProvider === "google" ? "Google" : "Email & password"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold tracking-wide text-white/60 uppercase">
+            <dt className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               Member since
             </dt>
-            <dd className="mt-1 text-sm text-white/80">{memberSince}</dd>
+            <dd className="mt-1 text-sm text-neutral-700">{memberSince}</dd>
           </div>
         </dl>
       </section>

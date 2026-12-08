@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CircularProgress } from "@mui/material";
-import { FiLock } from "react-icons/fi";
+import { FiAlertCircle, FiArrowRight, FiChevronDown, FiEdit3, FiHash, FiLink, FiLock } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { analytics } from "../lib/firebase";
 import { logEvent } from "firebase/analytics";
 import { useShortenUrl, type ShortUrlResponse } from "@/hooks/useShorten";
@@ -107,58 +109,83 @@ export default function Short() {
     });
   };
 
+  const selectedHost =
+    activeDomains.find((d) => d.id === domainId)?.hostname || DEFAULT_HOST || "tinyur.in";
+
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 text-center drop-shadow-lg">
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-3 text-center">
         Shorten Your URL
       </h1>
-      <p className="text-white/90 text-center mb-8 text-base sm:text-lg drop-shadow-md">
+      <p className="text-neutral-600 text-center mb-8 text-base sm:text-lg">
         Fast, free, and privacy-friendly URL shortening
       </p>
-      
-      <div className="rounded-3xl p-4 sm:p-8">
+
+      <Card className="mx-auto max-w-lg gap-5 border-neutral-200 bg-white p-5 text-neutral-900 shadow-sm sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label
-              htmlFor="long-url"
-              className="mb-1.5 block text-sm font-semibold text-white/90 drop-shadow-md"
-            >
+            <label htmlFor="long-url" className="mb-1.5 block text-sm font-medium text-neutral-700">
               Long URL
             </label>
-            <input
-              id="long-url"
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="Paste your URL here"
-              required
-              className="glass-input w-full min-h-[56px] h-[56px] px-4"
-            />
+            <div className="relative">
+              <FiLink className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+              <input
+                id="long-url"
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://example.com/a-very-long-link"
+                required
+                className="light-input h-12 w-full pr-4 pl-11"
+              />
+            </div>
           </div>
 
           {activeDomains.length > 0 && (
             <div>
-              <label
-                htmlFor="short-domain"
-                className="mb-1.5 block text-sm font-semibold text-white/90 drop-shadow-md"
-              >
+              <label htmlFor="short-domain" className="mb-1.5 block text-sm font-medium text-neutral-700">
                 Domain
               </label>
-              <select
-                id="short-domain"
-                value={domainId}
-                onChange={(e) => setDomainId(e.target.value)}
-                className="glass-input w-full min-h-[56px] h-[56px] px-4 [&_option]:bg-neutral-900 [&_option]:text-white"
-              >
-                <option value="">{DEFAULT_HOST || "Default domain"}</option>
-                {activeDomains.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.hostname}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="short-domain"
+                  value={domainId}
+                  onChange={(e) => setDomainId(e.target.value)}
+                  className="light-input h-12 w-full appearance-none pl-4 pr-10 forced-colors:appearance-auto"
+                >
+                  <option value="">{DEFAULT_HOST || "Default domain"}</option>
+                  {activeDomains.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.hostname}
+                    </option>
+                  ))}
+                </select>
+                <FiChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-neutral-600 forced-colors:hidden" />
+              </div>
             </div>
           )}
+
+          {/* Option chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            <OptionChip active={useCustomAlias} onClick={() => setUseCustomAlias(!useCustomAlias)}>
+              <FiEdit3 className="h-3.5 w-3.5" aria-hidden /> Custom alias
+            </OptionChip>
+            {isPremium ? (
+              <OptionChip active={usePrefix} onClick={() => setUsePrefix(!usePrefix)}>
+                <FiHash className="h-3.5 w-3.5" aria-hidden /> Link prefix
+              </OptionChip>
+            ) : (
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-500 transition-colors hover:border-[#2c5ff6] hover:text-[#2c5ff6]"
+              >
+                <FiLock className="h-3.5 w-3.5" aria-hidden /> Link prefix
+                <span className="rounded-full bg-[#2c5ff6]/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#2c5ff6] uppercase">
+                  Pro
+                </span>
+              </Link>
+            )}
+          </div>
 
           {usePrefix && isPremium && (
             <input
@@ -166,74 +193,82 @@ export default function Short() {
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}
               placeholder="Link prefix (e.g. brand)"
+              aria-label="Link prefix"
               pattern="[a-zA-Z0-9_-]{2,20}"
               title="2-20 characters: letters, numbers, hyphens, or underscores"
-              className="glass-input w-full min-h-[56px] h-[56px] px-4"
+              className="light-input h-12 w-full px-4"
             />
           )}
 
           {useCustomAlias && (
-            <input
-              type="text"
-              value={customAlias}
-              onChange={(e) => setCustomAlias(e.target.value)}
-              placeholder="Custom alias (optional)"
-              pattern="[a-zA-Z0-9_-]+"
-              className="glass-input w-full min-h-[56px] h-[56px] px-4"
-            />
+            <div className="light-input flex h-12 items-center overflow-hidden focus-within:border-[#2c5ff6] focus-within:shadow-[0_0_0_3px_rgba(44,95,246,0.2)]">
+              <span className="flex h-full shrink-0 items-center border-r border-neutral-200 bg-neutral-50 px-3 text-sm text-neutral-500">
+                {selectedHost}/
+              </span>
+              <input
+                type="text"
+                value={customAlias}
+                onChange={(e) => setCustomAlias(e.target.value)}
+                placeholder="my-alias"
+                aria-label="Custom alias"
+                pattern="[a-zA-Z0-9_-]+"
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+              />
+            </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setUseCustomAlias(!useCustomAlias)}
-              className="text-white hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
-            >
-              {useCustomAlias ? "Hide" : "Use"} custom alias
-            </button>
-
-            {isPremium ? (
-              <button
-                type="button"
-                onClick={() => setUsePrefix(!usePrefix)}
-                className="text-white hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
-              >
-                {usePrefix ? "Hide" : "Use"} link prefix
-              </button>
+          <Button type="submit" disabled={loading} className="group w-full gap-0">
+            {loading ? (
+              <CircularProgress size={20} sx={{ color: "white" }} />
             ) : (
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-1.5 text-white/75 hover:text-blue-200 font-medium text-sm transition-colors drop-shadow-md"
-              >
-                <FiLock className="h-3.5 w-3.5" /> Link prefix (Pro)
-              </Link>
+              <>
+                Shorten
+                <span className="inline-flex max-w-0 -translate-x-1 overflow-hidden opacity-0 transition-all duration-500 ease-out group-hover:ml-2 group-hover:max-w-4 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-4 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                  <FiArrowRight className="h-4 w-4" aria-hidden />
+                </span>
+              </>
             )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="glass-btn relative overflow-hidden w-full min-h-[56px] h-[56px] font-semibold disabled:opacity-50"
-          >
-            <span className="relative z-10">
-              {loading ? <CircularProgress size={20} sx={{ color: "white" }} /> : "Shorten"}
-            </span>
-          </button>
+          </Button>
         </form>
 
-        {shortUrl && <ShortUrlResultCard result={shortUrl} />}
-
         {error && (
-          <div className="mt-4 p-4 bg-red-500/90 backdrop-blur-md border border-red-400/50 rounded-xl text-white text-sm font-medium">
+          <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             {error}
           </div>
         )}
-      </div>
 
-      <p className="mt-6 text-center text-white/90 text-sm max-w-xl mx-auto drop-shadow-md">
+        {shortUrl && <ShortUrlResultCard result={shortUrl} />}
+      </Card>
+
+      <p className="mt-6 text-center text-neutral-500 text-sm max-w-xl mx-auto">
         TinyUR is a free tool to shorten URLs and generate short links. Paste any long link to get a short one that is easy to share.
       </p>
-
     </div>
+  );
+}
+
+function OptionChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+        active
+          ? "border-[#2c5ff6]/30 bg-[#2c5ff6]/10 text-[#2c5ff6]"
+          : "border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+      }`}
+    >
+      {children}
+    </button>
   );
 }

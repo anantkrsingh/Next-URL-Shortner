@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FiCheck } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PLANS, yearlyTotal, type Plan } from "@/lib/plans";
 import { useCurrentUser } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -24,13 +26,13 @@ export default function PricingPlans() {
   return (
     <div>
       <div className="mb-10 flex justify-center">
-        <div className="glass-panel flex items-center gap-1 rounded-full p-1">
+        <div className="flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100 p-1">
           <button
             type="button"
             onClick={() => setYearly(true)}
             aria-pressed={yearly}
             className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-colors ${
-              yearly ? "bg-white/15 text-white" : "text-white/60"
+              yearly ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
             }`}
           >
             Yearly
@@ -40,7 +42,7 @@ export default function PricingPlans() {
             onClick={() => setYearly(false)}
             aria-pressed={!yearly}
             className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-colors ${
-              !yearly ? "bg-white/15 text-white" : "text-white/60"
+              !yearly ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
             }`}
           >
             Monthly
@@ -54,33 +56,33 @@ export default function PricingPlans() {
           const cta = ctaFor(plan, Boolean(user));
 
           return (
-            <div
+            <Card
               key={plan.id}
-              className={`glass-panel relative flex flex-col rounded-2xl p-6 ${
-                plan.highlighted ? "ring-2 ring-blue-400/60" : ""
+              className={`relative gap-0 border-neutral-200 bg-white text-neutral-900 shadow-sm transition-shadow hover:shadow-md ${
+                plan.highlighted ? "border-transparent ring-2 ring-[#2c5ff6]" : ""
               }`}
             >
               {plan.highlighted && (
-                <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 px-3 py-1 text-xs font-bold text-white">
+                <span className="absolute -top-3 left-6 rounded-full bg-[#2c5ff6] px-3 py-1 text-xs font-semibold text-white shadow-sm">
                   Most popular
                 </span>
               )}
 
-              <h2 className="text-lg font-bold text-white">{plan.name}</h2>
-              <p className="mt-1 text-sm text-white/60">{plan.tagline}</p>
+              <h2 className="text-lg font-bold text-neutral-900">{plan.name}</h2>
+              <p className="mt-1 text-sm text-neutral-500">{plan.tagline}</p>
 
               <div className="mt-4">
                 {plan.custom ? (
-                  <p className="text-3xl font-bold text-white">Custom</p>
+                  <p className="text-3xl font-bold text-neutral-900">Custom</p>
                 ) : inrPrice !== null ? (
-                  <p className="text-3xl font-bold text-white">
+                  <p className="text-3xl font-bold text-neutral-900">
                     ₹{inrPrice.toLocaleString("en-IN")}
-                    <span className="text-base font-normal text-white/60">/mo</span>
+                    <span className="text-base font-normal text-neutral-500">/mo</span>
                   </p>
                 ) : (
-                  <p className="text-3xl font-bold text-white">Free</p>
+                  <p className="text-3xl font-bold text-neutral-900">Free</p>
                 )}
-                <p className="mt-1 text-xs text-white/60">
+                <p className="mt-1 text-xs text-neutral-500">
                   {plan.inr
                     ? yearly
                       ? `billed ₹${yearlyTotal(plan)!.toLocaleString("en-IN")} once a year`
@@ -91,29 +93,28 @@ export default function PricingPlans() {
 
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-sm text-white/75">
-                    <FiCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />
+                  <li key={feature} className="flex items-start gap-2 text-sm text-neutral-600">
+                    <FiCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2c5ff6]" />
                     {feature}
                   </li>
                 ))}
               </ul>
 
-              <Link prefetch={false}
-                href={cta.href}
-                className="glass-btn mt-6 block px-4 py-2.5 text-center font-semibold"
-              >
-                {cta.label}
-              </Link>
-            </div>
+              <Button asChild variant={plan.highlighted ? "default" : "outline"} className="mt-6 w-full">
+                <Link prefetch={false} href={cta.href}>
+                  {cta.label}
+                </Link>
+              </Button>
+            </Card>
           );
         })}
       </div>
 
-      <p className="mt-6 text-center text-xs text-white/60">
+      <p className="mt-6 text-center text-xs text-neutral-500">
         Feature lists are modeled on TinyURL&apos;s publicly listed plans, priced
         in INR. Checkout runs through Dodo Payments. Paid plans are refundable within
         48 hours — see the{" "}
-        <Link prefetch={false} href="/refund-policy" className="text-blue-300 hover:text-blue-200">
+        <Link prefetch={false} href="/refund-policy" className="text-[#2c5ff6] hover:underline">
           Refund Policy
         </Link>
         .

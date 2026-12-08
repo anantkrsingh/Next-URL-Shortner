@@ -6,24 +6,17 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 
-const darkPickerTheme = createTheme({
+const pickerTheme = createTheme({
   palette: {
-    mode: "dark",
-    primary: {
-      main: "#60a5fa",
-    },
-    background: {
-      paper: "#0f172a",
-    },
+    mode: "light",
+    primary: { main: "#2c5ff6" },
   },
+  shape: { borderRadius: 12 },
+  typography: { fontFamily: "inherit" },
   components: {
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
-          borderRadius: "0.75rem",
-          backgroundColor: "rgba(255, 255, 255, 0.06)",
-          fontSize: "0.8rem",
-        },
+        root: { backgroundColor: "#fff", fontSize: "0.8rem" },
       },
     },
   },
@@ -47,7 +40,7 @@ export default function DateRangePickers({
   const maxVal = dayjs(maxDate);
 
   return (
-    <ThemeProvider theme={darkPickerTheme}>
+    <ThemeProvider theme={pickerTheme}>
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <div className="flex flex-wrap items-center gap-3">
           <DatePicker

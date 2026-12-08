@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Toaster } from "sonner";
 import { Nunito } from "next/font/google";
 
 import "./globals.css";
@@ -109,6 +110,7 @@ export default function RootLayout({
 
           <CookieConsent />
         </QueryProvider>
+        <Toaster richColors />
         <Analytics />
         <BrandSchema />
       </body>

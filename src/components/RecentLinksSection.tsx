@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -149,17 +150,17 @@ export default function RecentLinksSection() {
   };
 
   return (
-    <div className="glass-panel mt-6 rounded-2xl p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-bold text-white">Your Recent Links</h2>
+    <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="mb-4 text-lg font-bold text-neutral-900">Your Recent Links</h2>
 
       {isLoading ? (
-        <p className="text-sm text-white/60">Loading…</p>
+        <p className="text-sm text-neutral-500"><ProgressIndicator label="Loading" /></p>
       ) : (
         <ul className="space-y-3">
           {rows.map((link) => (
             <li
               key={link.shortCode}
-              className="overflow-hidden rounded-xl border border-white/10 bg-white/5"
+              className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50"
             >
               <div className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
@@ -167,64 +168,66 @@ export default function RecentLinksSection() {
                     href={link.shortUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 truncate font-semibold text-white hover:text-blue-200"
+                    className="flex items-center gap-1.5 truncate font-semibold text-neutral-900 hover:text-[#2c5ff6]"
                   >
                     <span className="truncate">{link.shortUrl}</span>
-                    <FaExternalLinkAlt className="h-3 w-3 shrink-0 text-white/60" />
+                    <FaExternalLinkAlt className="h-3 w-3 shrink-0 text-neutral-500" />
                   </a>
-                  <p className="truncate text-sm text-white/60">{link.originalUrl}</p>
+                  <p className="truncate text-sm text-neutral-500">{link.originalUrl}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={() => copyLink(link.shortUrl, link.shortCode)}
-                    className="glass-input p-3"
+                    className="light-input p-3"
                     aria-label={copiedCode === link.shortCode ? "Copied" : `Copy ${link.shortUrl}`}
                     title="Copy"
                   >
                     {copiedCode === link.shortCode ? (
-                      <FaCheck className="h-4 w-4 text-green-400" />
+                      <FaCheck className="h-4 w-4 text-green-600" />
                     ) : (
-                      <FaCopy className="h-4 w-4 text-white/80" />
+                      <FaCopy className="h-4 w-4 text-neutral-600" />
                     )}
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleQr(link.shortUrl, link.shortCode)}
                     aria-expanded={expandedCode === link.shortCode}
-                    className={`glass-input p-3 ${
-                      expandedCode === link.shortCode ? "bg-white/15" : ""
+                    className={`light-input p-3 ${
+                      expandedCode === link.shortCode ? "bg-neutral-100" : ""
                     }`}
                     aria-label={`QR code for ${link.shortUrl}`}
                     title="QR code"
                   >
-                    <FaQrcode className="h-4 w-4 text-white/80" />
+                    <FaQrcode className="h-4 w-4 text-neutral-600" />
                   </button>
                   {isPremium && link.id && (
                     <>
                       <button
                         type="button"
                         onClick={() => startEdit(link)}
-                        className="glass-input p-3"
+                        className="light-input p-3"
                         aria-label={`Edit ${link.shortUrl}`}
                         title="Edit link"
                       >
                         {editingId === link.id ? (
-                          <FiX className="h-4 w-4 text-white/80" />
+                          <FiX className="h-4 w-4 text-neutral-600" />
                         ) : (
-                          <FiEdit2 className="h-4 w-4 text-white/80" />
+                          <FiEdit2 className="h-4 w-4 text-neutral-600" />
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteLink.mutate(link.id!)}
                         disabled={deleteLink.isPending}
-                        className="glass-input p-3 text-red-300 hover:bg-red-500/20 disabled:opacity-50"
+                        className="light-input p-3 text-red-600 hover:bg-red-50 disabled:opacity-50"
                         aria-label={`Delete ${link.shortUrl}`}
                         title="Delete link"
                       >
-                        <FiTrash2 className="h-4 w-4" />
+                        {deleteLink.isPending && deleteLink.variables === link.id ? (
+                          <ProgressIndicator label="Deleting link" />
+                        ) : <FiTrash2 className="h-4 w-4" />}
                       </button>
                     </>
                   )}
@@ -234,7 +237,7 @@ export default function RecentLinksSection() {
               {isPremium && link.id && editingId === link.id && (
                 <form
                   onSubmit={(e) => handleSave(e, link.id!)}
-                  className="space-y-3 border-t border-white/10 bg-black/20 px-4 py-3"
+                  className="space-y-3 border-t border-neutral-200 bg-neutral-50 px-4 py-3"
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <input
@@ -242,21 +245,21 @@ export default function RecentLinksSection() {
                       value={editPrefix}
                       onChange={(e) => setEditPrefix(e.target.value)}
                       placeholder="Prefix (optional)"
-                      className="glass-input px-3 py-2 text-sm"
+                      className="light-input px-3 py-2 text-sm"
                     />
                     <input
                       type="text"
                       value={editAlias}
                       onChange={(e) => setEditAlias(e.target.value)}
                       placeholder="Custom alias (optional)"
-                      className="glass-input px-3 py-2 text-sm"
+                      className="light-input px-3 py-2 text-sm"
                     />
                     {activeDomains.length > 0 && (
                       <select
                         value={editDomainId}
                         onChange={(e) => setEditDomainId(e.target.value)}
                         aria-label="Branded domain"
-                        className="glass-input px-3 py-2 text-sm [&_option]:bg-neutral-900 [&_option]:text-white"
+                        className="light-input px-3 py-2 text-sm"
                       >
                         <option value="">Default domain</option>
                         {activeDomains.map((d) => (
@@ -274,18 +277,18 @@ export default function RecentLinksSection() {
                       onChange={(e) => setEditUrl(e.target.value)}
                       placeholder="https://..."
                       required
-                      className="glass-input flex-1 px-3 py-2 text-sm"
+                      className="light-input flex-1 px-3 py-2 text-sm"
                     />
                     <button
                       type="submit"
                       disabled={updateLink.isPending}
                       className="glass-btn px-4 py-2 text-sm font-semibold"
                     >
-                      {updateLink.isPending ? "Saving…" : "Save"}
+                      <PendingAction pending={updateLink.isPending} label="Saving…">Save</PendingAction>
                     </button>
                   </div>
                   {updateLink.error && (
-                    <p className="text-xs text-red-300">
+                    <p className="text-xs text-red-600">
                       {updateLink.error.message}
                     </p>
                   )}
@@ -299,7 +302,7 @@ export default function RecentLinksSection() {
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
-                    className="overflow-hidden border-t border-white/10"
+                    className="overflow-hidden border-t border-neutral-200"
                   >
                     <div className="flex items-center gap-4 p-4">
                       <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-white p-2">
@@ -318,7 +321,7 @@ export default function RecentLinksSection() {
                         <a
                           href={qrCache[link.shortCode]}
                           download={`${link.shortCode}-qr.png`}
-                          className="text-sm font-semibold text-blue-300 hover:text-blue-200"
+                          className="text-sm font-semibold text-blue-300 hover:text-[#2c5ff6]"
                         >
                           Download PNG
                         </a>
@@ -333,9 +336,9 @@ export default function RecentLinksSection() {
       )}
 
       {!user && localLoaded && localLinks.length > 0 && (
-        <p className="mt-4 text-xs text-white/60">
+        <p className="mt-4 text-xs text-neutral-500">
           Saved on this device only.{" "}
-          <Link prefetch={false} href="/signup" className="text-blue-300 hover:text-blue-200">
+          <Link prefetch={false} href="/signup" className="text-blue-300 hover:text-[#2c5ff6]">
             Create an account
           </Link>{" "}
           to keep your links anywhere you sign in.

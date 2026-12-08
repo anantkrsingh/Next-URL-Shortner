@@ -1,11 +1,14 @@
 "use client";
 
+import ProfileCard from "@/components/account/ProfileCard";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FiChevronDown, FiLogOut, FiUser } from "react-icons/fi";
+import { FiGrid } from "react-icons/fi";
 import { useCurrentUser, useLogout } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/useAuthStore";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function AuthNav({
   variant = "desktop",
@@ -21,26 +24,17 @@ export default function AuthNav({
   const logoutMutation = useLogout();
 
   const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close the account dropdown when clicking outside of it
-  useEffect(() => {
-    if (variant !== "desktop") return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [variant]);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const closeMenu = () => setIsOpen(false);
 
   const logout = async () => {
-    await logoutMutation.mutateAsync();
+    try {
+      await logoutMutation.mutateAsync();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not log out.");
+      return;
+    }
     closeMenu();
     onNavigate?.();
     router.push("/");
@@ -54,83 +48,69 @@ export default function AuthNav({
   if (user) {
     const initial = user.name.trim().charAt(0).toUpperCase() || "U";
 
-    if (variant === "mobile") {
-      return (
-        <div className="flex flex-col items-center gap-4">
-          <span className="text-white text-3xl font-semibold">{user.name}</span>
-          <Link prefetch={false}
-            href="/account"
-            onClick={onNavigate}
-            className="text-white text-2xl font-semibold hover:text-blue-400 transition-colors"
-          >
-            Account
-          </Link>
-          <button
-            type="button"
-            onClick={logout}
-            className="text-white text-2xl font-semibold hover:text-red-300 transition-colors"
-          >
-            Log out
-          </button>
-        </div>
-      );
-    }
+    const navigate = () => {
+      closeMenu();
+      onNavigate?.();
+    };
 
     return (
-      <div className="relative" ref={menuRef}>
-        <button
-          type="button"
-          onClick={() => setIsOpen((open) => !open)}
-          className="flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-white transition-colors hover:bg-white/10"
-          aria-haspopup="menu"
-          aria-expanded={isOpen}
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-400/80 to-purple-500/80 text-sm font-bold text-white">
-            {initial}
-          </span>
-          <span className="max-w-[8rem] truncate text-sm font-semibold text-white/90">
-            {user.name}
-          </span>
-          <FiChevronDown
-            className={`h-4 w-4 text-white/70 transition-transform duration-300 ${
-              isOpen ? "rotate-180" : ""
+      <div
+        className="relative"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !isOpen) return;
+          event.stopPropagation();
+          closeMenu();
+          triggerRef.current?.focus();
+        }}
+      >
+        {variant === "desktop" && (
+          <div
+            aria-hidden="true"
+            onClick={() => {
+              closeMenu();
+              triggerRef.current?.focus();
+            }}
+            className={`fixed inset-0 z-10 bg-black/15 backdrop-blur-[2px] transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${
+              isOpen ? "visible opacity-100" : "pointer-events-none invisible opacity-0"
             }`}
           />
-        </button>
+        )}
+        {variant === "desktop" && (
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            className="relative z-20 flex size-10 items-center justify-center rounded-full bg-[#2c5ff6] text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-colors hover:bg-[#1f4cdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            aria-label="Profile options"
+            aria-expanded={isOpen}
+          >
+            {initial}
+          </button>
+        )}
 
-        {/* Dropdown Menu */}
         <div
-          className={`absolute top-full right-0 pt-2 transition-all duration-300 ${
-            isOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
-          }`}
+          inert={variant === "desktop" && !isOpen}
+          className={variant === "desktop" ? `absolute top-full right-0 z-20 pt-2 transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:translate-y-0 motion-reduce:transition-none ${
+            isOpen ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1 opacity-0"
+          }` : undefined}
         >
-          <div className="glass-float relative z-10 w-56 overflow-hidden rounded-xl">
-            {/* Arrow pointing upwards */}
-            <div className="absolute -top-2 right-5 h-4 w-4 rotate-45 border-t border-l border-white/20 bg-black/90" />
-
-            <div className="relative z-10 border-b border-white/10 px-4 py-3">
-              <p className="truncate text-sm font-semibold text-white">{user.name}</p>
-              <p className="truncate text-xs text-white/60">{user.email}</p>
-            </div>
-
-            <Link prefetch={false}
+          <div className="w-72 max-w-[calc(100vw_-_2rem)] rounded-2xl border border-neutral-200 bg-white p-2 shadow-lg">
+            <ProfileCard
+              name={user.name}
+              email={user.email}
+              logoutPending={logoutMutation.isPending}
+              onLogout={logout}
+              onAccount={navigate}
+            />
+            <Link
+              prefetch={false}
               href="/account"
-              onClick={closeMenu}
-              className="relative z-10 flex items-center gap-2 border-b border-white/10 px-4 py-3 text-sm text-white transition-colors hover:bg-white/10"
+              onClick={navigate}
+              className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
             >
-              <FiUser className="h-4 w-4" />
-              Account
+              <FiGrid aria-hidden="true" className="size-4" />
+              Dashboard
             </Link>
-
-            <button
-              type="button"
-              onClick={logout}
-              disabled={logoutMutation.isPending}
-              className="relative z-10 flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-red-300 transition-colors hover:bg-white/10 disabled:opacity-60"
-            >
-              <FiLogOut className="h-4 w-4" />
-              {logoutMutation.isPending ? "Logging out…" : "Log out"}
-            </button>
           </div>
         </div>
       </div>
@@ -143,29 +123,25 @@ export default function AuthNav({
         <Link prefetch={false}
           href="/login"
           onClick={onNavigate}
-          className="text-white text-4xl font-semibold hover:text-blue-400"
+          className="text-neutral-900 text-4xl font-semibold hover:text-[#2c5ff6]"
         >
           Log in
         </Link>
-        <Link prefetch={false} href="/signup" onClick={onNavigate} className="glass-btn px-6 py-3 text-2xl font-semibold">
-          Sign up
-        </Link>
+        <Button asChild>
+          <Link prefetch={false} href="/signup" onClick={onNavigate}>Sign up</Link>
+        </Button>
       </>
     );
   }
 
   return (
     <>
-      <Link prefetch={false}
-        href="/login"
-        className="relative overflow-hidden px-3 py-2 font-semibold text-white group"
-      >
-        <span className="relative z-10">Log in</span>
-        <span className="absolute inset-0 origin-left scale-x-0 rounded-none bg-white/20 transition-transform duration-300 group-hover:scale-x-100" />
-      </Link>
-      <Link prefetch={false} href="/signup" className="glass-btn px-4 py-2 font-semibold">
-        Sign up
-      </Link>
+      <Button asChild variant="secondary" size="sm">
+        <Link prefetch={false} href="/login">Log in</Link>
+      </Button>
+      <Button asChild size="sm">
+        <Link prefetch={false} href="/signup">Sign up</Link>
+      </Button>
     </>
   );
 }

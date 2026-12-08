@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -31,21 +32,20 @@ export default async function AccountLayout({ children }: { children: React.Reac
     redirect("/login");
   }
 
+  const sidebarCollapsed = (await cookies()).get("dashboard_sidebar")?.value === "collapsed";
+
   return (
-    <div className="min-h-screen px-4 pt-28 pb-16 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <AccountView
-          user={{
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            authProvider: user.googleId ? "google" : "password",
-            memberSince: user.createdAt.toISOString(),
-          }}
-        >
-          {children}
-        </AccountView>
-      </div>
-    </div>
+    <AccountView
+      defaultCollapsed={sidebarCollapsed}
+      user={{
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        authProvider: user.googleId ? "google" : "password",
+        memberSince: user.createdAt.toISOString(),
+      }}
+    >
+      {children}
+    </AccountView>
   );
 }

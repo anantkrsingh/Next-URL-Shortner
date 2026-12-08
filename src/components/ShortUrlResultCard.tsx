@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import QRCode from "qrcode";
-import { FaCheck, FaCopy, FaDownload, FaQrcode } from "react-icons/fa6";
-import { FaExternalLinkAlt } from "react-icons/fa";
+import { FaQrcode } from "react-icons/fa6";
+import { FiCheck, FiCopy, FiCornerDownRight, FiDownload, FiExternalLink } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
 import type { ShortUrlResponse } from "@/hooks/useShorten";
 
 export default function ShortUrlResultCard({ result }: { result: ShortUrlResponse }) {
@@ -69,46 +70,61 @@ export default function ShortUrlResultCard({ result }: { result: ShortUrlRespons
     document.body.removeChild(link);
   };
 
+  const displayUrl = result.shortUrl.replace(/^https?:\/\//, "");
+
   return (
-    <div className="glass-panel mt-6 overflow-hidden rounded-2xl">
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="min-w-0 flex-1">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50/60"
+    >
+      <div className="space-y-3 p-4">
+        <div className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100">
+            <FiCheck className="h-3 w-3" aria-hidden />
+          </span>
+          Your short link is ready
+        </div>
+
+        {/* Short URL + inline copy */}
+        <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white py-1.5 pr-1.5 pl-4 shadow-xs">
           <a
-            className="flex items-center gap-2 truncate text-lg font-bold text-white transition-colors hover:text-blue-200"
             href={result.shortUrl}
             target="_blank"
             rel="noopener noreferrer"
+            className="min-w-0 flex-1 truncate font-semibold text-[#2c5ff6] hover:underline"
           >
-            <span className="truncate">{result.shortUrl}</span>
-            <FaExternalLinkAlt className="h-3 w-3 shrink-0 text-white/60" />
+            {displayUrl}
           </a>
-          <p className="mt-1 truncate text-sm text-white/60">{result.originalUrl}</p>
+          <Button size="sm" onClick={copyToClipboard} className="shrink-0" aria-live="polite">
+            {copied ? <FiCheck className="h-4 w-4" aria-hidden /> : <FiCopy className="h-4 w-4" aria-hidden />}
+            {copied ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy"}
+          </Button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={copyToClipboard}
-            className="glass-input flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            {copied ? (
-              <FaCheck className="h-4 w-4 text-green-400" />
-            ) : (
-              <FaCopy className="h-4 w-4" />
-            )}
-            {copied ? "Copied" : copyStatus === "failed" ? "Select and copy manually" : "Copy"}
-          </button>
-          <button
-            type="button"
+        <p className="flex items-center gap-1.5 truncate text-xs text-neutral-500">
+          <FiCornerDownRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{result.originalUrl}</span>
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setShowQr((v) => !v)}
             aria-expanded={showQr}
-            className={`glass-input flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${
-              showQr ? "bg-white/15" : ""
-            }`}
+            className={showQr ? "bg-neutral-100" : ""}
           >
-            <FaQrcode className="h-4 w-4" />
+            <FaQrcode className="h-3.5 w-3.5" aria-hidden />
             QR code
-          </button>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <a href={result.shortUrl} target="_blank" rel="noopener noreferrer">
+              <FiExternalLink className="h-3.5 w-3.5" aria-hidden />
+              Open
+            </a>
+          </Button>
         </div>
       </div>
 
@@ -119,37 +135,29 @@ export default function ShortUrlResultCard({ result }: { result: ShortUrlRespons
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-white/10"
+            className="overflow-hidden border-t border-neutral-200 bg-white"
           >
-            <div className="flex flex-col items-center gap-4 p-6 sm:flex-row sm:items-center sm:justify-center">
-              <div className="flex h-40 w-40 shrink-0 items-center justify-center rounded-xl bg-white p-3 shadow-lg">
+            <div className="flex flex-col items-center gap-4 p-4 sm:flex-row">
+              <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white p-2">
                 {qrDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={qrDataUrl} alt={`QR code for ${result.shortUrl}`} className="h-full w-full" />
                 ) : (
-                  <div className="h-full w-full animate-pulse rounded-lg bg-gray-200" />
+                  <div className="h-full w-full animate-pulse rounded-lg bg-neutral-100" />
                 )}
               </div>
               <div className="text-center sm:text-left">
-                <p className="font-semibold text-white">Scan to open this link</p>
-                <p className="mt-1 max-w-xs text-sm text-white/60">
-                  Print it, share it, or drop it into a slide — it points straight to{" "}
-                  {result.shortUrl}.
-                </p>
-                <button
-                  type="button"
-                  onClick={downloadQr}
-                  disabled={!qrDataUrl}
-                  className="glass-btn mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50"
-                >
-                  <FaDownload className="h-3.5 w-3.5" />
+                <p className="text-sm font-semibold text-neutral-900">Scan to open this link</p>
+                <p className="mt-1 text-xs text-neutral-500">Print it, share it, or drop it into a slide.</p>
+                <Button variant="outline" size="sm" onClick={downloadQr} disabled={!qrDataUrl} className="mt-3">
+                  <FiDownload className="h-3.5 w-3.5" aria-hidden />
                   Download PNG
-                </button>
+                </Button>
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

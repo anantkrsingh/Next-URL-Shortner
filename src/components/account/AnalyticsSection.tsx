@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressIndicator } from "@/components/ui/progress-indicator";
 import { useState } from "react";
 import Link from "next/link";
 import { FiArrowLeft, FiLock } from "react-icons/fi";
@@ -60,24 +61,24 @@ export default function AnalyticsSection() {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel rounded-2xl p-6 sm:p-8">
+      <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             {selectedUrlId && detail.data ? (
               <button
                 type="button"
                 onClick={() => setSelectedUrlId(null)}
-                className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-200 hover:text-white"
+                className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1f4cdb] hover:text-neutral-900"
               >
                 <FiArrowLeft className="h-3.5 w-3.5" /> Back to overview
               </button>
             ) : null}
-            <h2 className="text-xl font-bold text-white">
+            <h2 className="text-xl font-bold text-neutral-900">
               {selectedUrlId && detail.data
                 ? `Analytics: ${detail.data.url.prefix ? `/${detail.data.url.prefix}` : ""}/${detail.data.url.customAlias || detail.data.url.shortCode}`
                 : "Click analytics"}
             </h2>
-            <p className="mt-1 text-sm text-white/60">
+            <p className="mt-1 text-sm text-neutral-500">
               {selectedUrlId && detail.data
                 ? detail.data.url.originalUrl
                 : "Geo, device, OS, browser, and referrer insights across your links."}
@@ -86,11 +87,11 @@ export default function AnalyticsSection() {
 
           <div className="flex flex-wrap items-center gap-2">
             {!isPremium && !subLoading ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-600">
                 <FiLock className="h-3 w-3" /> Pro feature
               </span>
             ) : (
-              <div className="flex rounded-xl bg-white/5 p-1">
+              <div className="flex rounded-xl bg-neutral-50 p-1">
                 {DAY_OPTIONS.map((opt) => (
                   <button
                     key={opt}
@@ -101,8 +102,8 @@ export default function AnalyticsSection() {
                     }}
                     className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                       !isCustomRange && days === opt
-                        ? "bg-white/15 text-white"
-                        : "text-white/60 hover:text-white"
+                        ? "bg-neutral-100 text-neutral-900"
+                        : "text-neutral-500 hover:text-neutral-900"
                     }`}
                   >
                     {opt}d
@@ -113,8 +114,8 @@ export default function AnalyticsSection() {
                   onClick={() => setIsCustomRange(true)}
                   className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     isCustomRange
-                      ? "bg-white/15 text-white"
-                      : "text-white/60 hover:text-white"
+                      ? "bg-neutral-100 text-neutral-900"
+                      : "text-neutral-500 hover:text-neutral-900"
                   }`}
                 >
                   Custom
@@ -125,7 +126,7 @@ export default function AnalyticsSection() {
         </div>
 
         {isPremium && isCustomRange && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
             <DateRangePickers
               fromDate={fromDate}
               toDate={toDate}
@@ -134,7 +135,7 @@ export default function AnalyticsSection() {
               onToChange={setToDate}
             />
             {!validCustomRange && (
-              <p className="text-xs text-red-300">
+              <p className="text-xs text-red-600">
                 &ldquo;From&rdquo; date must be on or before &ldquo;To&rdquo; date.
               </p>
             )}
@@ -142,8 +143,8 @@ export default function AnalyticsSection() {
         )}
 
         {!isPremium && !subLoading && (
-          <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5">
-            <p className="text-sm text-white/80">
+          <div className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-5">
+            <p className="text-sm text-neutral-700">
               Upgrade to Pro or Bulk to unlock detailed click analytics (country,
               device, OS, browser, and referrer tracking).
             </p>
@@ -157,7 +158,7 @@ export default function AnalyticsSection() {
         )}
 
         {isPremium && error && (
-          <p className="mt-4 rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-200">
+          <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
             {error.message}
           </p>
         )}
@@ -200,14 +201,14 @@ export default function AnalyticsSection() {
 
           {activeData && (
             <>
-              <section className="glass-panel rounded-2xl p-6 sm:p-8">
-                <h3 className="text-base font-bold text-white">
+              <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
+                <h3 className="text-base font-bold text-neutral-900">
                   {isCustomRange
                     ? `Clicks (${fromDate} to ${toDate})`
                     : `Clicks over last ${days} days`}
                 </h3>
                 {activeData.timeline.length === 0 ? (
-                  <p className="mt-4 text-sm text-white/60">
+                  <p className="mt-4 text-sm text-neutral-500">
                     No click events recorded in this period yet.
                   </p>
                 ) : (
@@ -225,15 +226,15 @@ export default function AnalyticsSection() {
           )}
 
           {!selectedUrlId && overview.data && overview.data.topLinks.length > 0 && (
-            <section className="glass-panel rounded-2xl p-6 sm:p-8">
-              <h3 className="text-lg font-bold text-white">Top links</h3>
-              <p className="mt-1 text-sm text-white/60">
+            <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
+              <h3 className="text-lg font-bold text-neutral-900">Top links</h3>
+              <p className="mt-1 text-sm text-neutral-500">
                 Click any link to inspect its individual analytics.
               </p>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/10 text-xs font-semibold tracking-wide text-white/60 uppercase">
+                    <tr className="border-b border-neutral-200 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
                       <th className="py-2 pr-4">Short link</th>
                       <th className="py-2 pr-4">Destination</th>
                       <th className="py-2">Clicks</th>
@@ -250,15 +251,15 @@ export default function AnalyticsSection() {
                         <tr
                           key={link.id}
                           onClick={() => setSelectedUrlId(link.id)}
-                          className="cursor-pointer border-b border-white/5 transition-colors hover:bg-white/5 last:border-0"
+                          className="cursor-pointer border-b border-neutral-100 transition-colors hover:bg-neutral-50 last:border-0"
                         >
-                          <td className="py-3 pr-4 font-semibold text-blue-200">
+                          <td className="py-3 pr-4 font-semibold text-[#1f4cdb]">
                             {path}
                           </td>
-                          <td className="max-w-[260px] truncate py-3 pr-4 text-white/70">
+                          <td className="max-w-[260px] truncate py-3 pr-4 text-neutral-600">
                             {link.originalUrl}
                           </td>
-                          <td className="py-3 font-medium text-white">
+                          <td className="py-3 font-medium text-neutral-900">
                             {link.clicks}
                           </td>
                         </tr>
@@ -271,7 +272,7 @@ export default function AnalyticsSection() {
           )}
 
           {isLoading && (
-            <p className="text-sm text-white/60">Loading analytics…</p>
+            <p className="text-sm text-neutral-500"><ProgressIndicator label="Loading analytics" /></p>
           )}
         </>
       )}
@@ -287,11 +288,11 @@ function StatCard({
   value: number | string | undefined;
 }) {
   return (
-    <div className="glass-panel rounded-2xl p-5">
-      <p className="text-xs font-semibold tracking-wide text-white/60 uppercase">
+    <div className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-5">
+      <p className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
         {label}
       </p>
-      <p className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+      <p className="mt-2 text-2xl font-bold text-neutral-900 sm:text-3xl">
         {value ?? "—"}
       </p>
     </div>
@@ -316,14 +317,14 @@ function TimelineBars({
             className="group flex min-w-[20px] flex-1 flex-col items-center justify-end gap-1"
             title={`${point.date}: ${point.clicks} clicks`}
           >
-            <span className="text-[10px] text-white/60 opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="text-[10px] text-neutral-500 opacity-0 transition-opacity group-hover:opacity-100">
               {point.clicks}
             </span>
             <div
-              className="w-full max-w-[28px] rounded-t-md bg-blue-400/70 transition-colors group-hover:bg-blue-300"
+              className="w-full max-w-[28px] rounded-t-md bg-[#2c5ff6]/60 transition-colors group-hover:bg-[#2c5ff6]"
               style={{ height: `${heightPct}%` }}
             />
-            <span className="text-[10px] text-white/50">
+            <span className="text-[10px] text-neutral-400">
               {point.date.slice(5)}
             </span>
           </div>
@@ -343,12 +344,12 @@ function BreakdownCard({
   const total = items.reduce((s, i) => s + i.count, 0) || 1;
 
   return (
-    <section className="glass-panel rounded-2xl p-5 sm:p-6">
-      <h3 className="text-sm font-bold tracking-wide text-white/80 uppercase">
+    <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-5 sm:p-6">
+      <h3 className="text-sm font-bold tracking-wide text-neutral-700 uppercase">
         {title}
       </h3>
       {items.length === 0 ? (
-        <p className="mt-4 text-sm text-white/50">No data yet.</p>
+        <p className="mt-4 text-sm text-neutral-400">No data yet.</p>
       ) : (
         <ul className="mt-4 space-y-3">
           {items.slice(0, 6).map((item) => {
@@ -356,15 +357,15 @@ function BreakdownCard({
 
             return (
               <li key={item.name}>
-                <div className="flex justify-between text-xs font-medium text-white/80">
+                <div className="flex justify-between text-xs font-medium text-neutral-700">
                   <span className="truncate pr-2">{item.name}</span>
-                  <span className="shrink-0 text-white/60">
+                  <span className="shrink-0 text-neutral-500">
                     {item.count} ({pct}%)
                   </span>
                 </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
                   <div
-                    className="h-full rounded-full bg-blue-400/80"
+                    className="h-full rounded-full bg-[#2c5ff6]/80"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
