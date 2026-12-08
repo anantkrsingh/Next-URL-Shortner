@@ -29,10 +29,21 @@ yarn install
 npx prisma generate
 ```
 
-### 4. Push Database Schema
+### 4. Set Up Database Indexes
+
+For a new database, run `npx prisma db push` first. For an existing database
+with the `users_googleId_key` index, run the script below before pushing any
+schema changes so Google IDs stay protected during the index replacement.
+
+From the project root, with the intended TinyUR database configured in `.env`, run:
+
 ```bash
-npx prisma db push
+node --env-file=.env prisma/google-id-index.mjs
 ```
+
+The script creates a unique partial index for string Google IDs, then removes
+the legacy index. Email-only accounts can share a missing or null Google ID.
+Run the script after schema pushes to ensure the MongoDB-managed index is present.
 
 ### 5. Run Development Server
 ```bash

@@ -71,7 +71,8 @@ model User {
   name           String
   email          String          @unique
   passwordHash   String?
-  googleId       String?         @unique
+  // Uniqueness is enforced by the MongoDB partial index in prisma/google-id-index.mjs.
+  googleId       String?
   image          String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt

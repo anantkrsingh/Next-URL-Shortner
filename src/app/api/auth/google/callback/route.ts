@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
     const name = (profile.name || email.split("@")[0]).slice(0, 120);
     const image = profile.picture || null;
 
-    const existingByGoogle = await prisma.user.findUnique({
+    const existingByGoogle = await prisma.user.findFirst({
       where: { googleId: profile.id },
     });
 

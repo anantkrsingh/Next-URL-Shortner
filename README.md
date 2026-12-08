@@ -145,7 +145,7 @@ NODE_ENV="development"
    npx prisma generate
    ```
 
-4. **Push database schema**
+4. **Push database schema and [set up the Google ID index](SETUP.md#4-set-up-database-indexes)**
    ```bash
    npx prisma db push
    ```
