@@ -1,16 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
-const RESERVED_PREFIXES = new Set([
-  "api",
-  "health",
-  "admin",
-  "static",
-  "_next",
-  "favicon.ico",
-  "robots.txt",
-  "sitemap.xml",
-]);
+import { isReservedLinkSegment } from "@/lib/reservedLinkSegments";
 
 const CODE_ALPHABET =
   "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -28,7 +19,7 @@ export function normalizePrefix(
         "Prefix must be 2-20 characters (letters, numbers, hyphens, or underscores).",
     };
   }
-  if (RESERVED_PREFIXES.has(normalized)) {
+  if (isReservedLinkSegment(normalized)) {
     return { error: `Prefix "${normalized}" is reserved.` };
   }
   return { prefix: normalized };

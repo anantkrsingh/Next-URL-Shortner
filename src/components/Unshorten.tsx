@@ -5,38 +5,14 @@ import { PendingAction } from "@/components/ui/progress-indicator";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { useUnshortenUrl } from "@/hooks/useUnshorten";
 
-function extractShortCode(input: string): string {
-  const trimmed = input.trim();
-  
-  // If it's a URL, extract the short code from the path
-  try {
-    const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
-    const pathParts = url.pathname.split('/').filter(part => part.length > 0);
-    
-    // Get the last non-empty part of the path
-    if (pathParts.length > 0) {
-      return pathParts[pathParts.length - 1];
-    }
-  } catch {
-    // If URL parsing fails, check if it's a path starting with /
-    if (trimmed.startsWith('/')) {
-      const pathParts = trimmed.split('/').filter(part => part.length > 0);
-      if (pathParts.length > 0) {
-        return pathParts[pathParts.length - 1];
-      }
-    }
-  }
-  
-  // If it's not a URL, assume it's already a short code
-  return trimmed;
-}
+import { parseShortLinkInput } from "@/lib/shortLinkInput";
 
 export default function Unshorten() {
   const [input, setInput] = useState("");
   const [validationError, setValidationError] = useState("");
   const unshortenMutation = useUnshortenUrl();
 
-  const urlData = unshortenMutation.data ?? null;
+  const urlData = validationError ? null : (unshortenMutation.data ?? null);
   const loading = unshortenMutation.isPending;
   const error =
     validationError ||
@@ -46,12 +22,13 @@ export default function Unshorten() {
     e.preventDefault();
     setValidationError("");
 
-    const shortCode = extractShortCode(input);
-    if (!shortCode) {
-      setValidationError("Please enter a valid short code or URL");
+    const lookup = parseShortLinkInput(input);
+    if ("error" in lookup) {
+      unshortenMutation.reset();
+      setValidationError(lookup.error);
       return;
     }
-    unshortenMutation.mutate(shortCode);
+    unshortenMutation.mutate(lookup);
   };
 
   return (
@@ -60,7 +37,7 @@ export default function Unshorten() {
         Unshorten URL
       </h1>
       <p className="text-neutral-600 text-center mb-8 text-base sm:text-lg">
-        Reveal the original destination of shortened links
+        See where a TinyUR link goes without opening it
       </p>
       
       <div className="mt-6">
@@ -70,7 +47,7 @@ export default function Unshorten() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Enter short code or URL (e.g., abc123)"
+              placeholder="Enter a TinyUR link or code"
               aria-label="Short code or URL"
               required
               className="light-input min-w-0 flex-1 min-h-[56px] h-[56px] px-4"
@@ -129,18 +106,14 @@ export default function Unshorten() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+          <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
             {error}
           </div>
         )}
       </div>
       <p className="mt-6 text-center text-neutral-600 text-sm max-w-xl mx-auto">
-        Enter a short code or full URL to see the original destination URL before clicking.
+        Only TinyUR links can be unshortened here. Enter a tinyur.in link or its short code.
       </p>
     </div>
   );
 }
-
-
-
-

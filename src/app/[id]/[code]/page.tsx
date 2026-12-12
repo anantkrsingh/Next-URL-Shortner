@@ -1,9 +1,11 @@
-import { prisma } from "@/lib/prisma";
-import { recordClickForUrl } from "@/lib/analytics";
+import { findPublicShortLink } from "@/lib/publicShortLinks";
+import { registerRedirectClick } from "@/lib/registerRedirectClick";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function PrefixedRedirectPage({
   params,
@@ -11,25 +13,10 @@ export default async function PrefixedRedirectPage({
   params: Promise<{ id: string; code: string }>;
 }) {
   const { id: prefix, code } = await params;
-  const normalizedPrefix = prefix.toLowerCase();
+  const urlData = await findPublicShortLink(code, prefix);
 
-  const urlData = await prisma.url.findFirst({
-    where: {
-      prefix: normalizedPrefix,
-      OR: [{ shortCode: code }, { customAlias: code }],
-    },
-    select: { id: true, originalUrl: true, userId: true, prefix: true },
-  });
+  if (!urlData) notFound();
 
-  if (!urlData) {
-    notFound();
-  }
-
-  const reqHeaders = await headers();
-  void prisma.url
-    .update({ where: { id: urlData.id }, data: { clicks: { increment: 1 } } })
-    .catch(() => {});
-  recordClickForUrl(urlData, reqHeaders);
-
+  await registerRedirectClick(urlData, await headers());
   redirect(urlData.originalUrl);
 }

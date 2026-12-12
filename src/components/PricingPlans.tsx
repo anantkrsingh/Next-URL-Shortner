@@ -25,6 +25,15 @@ export default function PricingPlans() {
 
   return (
     <div>
+      <header className="mx-auto mb-8 max-w-2xl text-center">
+        <h1 className="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">
+          TinyUR pricing
+        </h1>
+        <p className="mt-3 text-base text-neutral-600 sm:text-lg">
+          Start with free short links. Upgrade to share on your own domain,
+          edit destinations, and see which campaigns get clicks.
+        </p>
+      </header>
       <div className="mb-10 flex justify-center">
         <div className="flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100 p-1">
           <button
@@ -64,7 +73,7 @@ export default function PricingPlans() {
             >
               {plan.highlighted && (
                 <span className="absolute -top-3 left-6 rounded-full bg-[#2c5ff6] px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                  Most popular
+                  Branded links
                 </span>
               )}
 
@@ -110,15 +119,24 @@ export default function PricingPlans() {
         })}
       </div>
 
-      <p className="mt-6 text-center text-xs text-neutral-500">
-        Feature lists are modeled on TinyURL&apos;s publicly listed plans, priced
-        in INR. Checkout runs through Dodo Payments. Paid plans are refundable within
-        48 hours — see the{" "}
-        <Link prefetch={false} href="/refund-policy" className="text-[#2c5ff6] hover:underline">
-          Refund Policy
-        </Link>
-        .
-      </p>
+      <div className="mx-auto mt-8 max-w-3xl space-y-2 text-center text-sm text-neutral-600">
+        <p>Free links keep working after they drop off your recent links list.</p>
+        <p>
+          Pro and Bulk &amp; API include the same core link tools. Need a specific
+          link or API volume?{" "}
+          <Link prefetch={false} href="/contact" className="text-[#2c5ff6] hover:underline">
+            Ask us before you buy
+          </Link>
+          .
+        </p>
+        <p>
+          Plans are billed in INR. See the{" "}
+          <Link prefetch={false} href="/refund-policy" className="text-[#2c5ff6] hover:underline">
+            Refund Policy
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   );
 }

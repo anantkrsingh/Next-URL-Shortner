@@ -69,12 +69,13 @@ const endpoints: Endpoint[] = [
     title: "Shorten URL",
     method: "POST",
     endpoint: "/api/shorten",
+    successStatus: 201,
     requestExample: {
       url: "https://example.com/very-long-url",
       customAlias: "my-custom-alias",
     },
     description:
-      "Create a short URL from a long URL with optional custom alias. Pass a personal API key (Account → API in your dashboard) as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
+      "Create a short URL with an optional custom alias. Without an alias, each request creates a fresh short link, even for the same destination. Pass a personal API key (Account → API in your dashboard) as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
     parameters: [
       {
         name: "Authorization",
@@ -95,7 +96,7 @@ const endpoints: Endpoint[] = [
         type: "string",
         required: false,
         description:
-          "Custom alias for the short URL (3-50 characters, letters, numbers, hyphens, and underscores only)",
+          "Custom alias for the short URL (3-50 characters: letters, numbers, hyphens, or underscores). Site routes and other reserved aliases are unavailable.",
         example: "my-custom-alias",
       },
     ],

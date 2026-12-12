@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from '@/lib/prisma'
+import { prisma } from "@/lib/prisma";
+import { registerRedirectClick } from "@/lib/registerRedirectClick";
 
 export async function GET(
   request: NextRequest,
@@ -19,11 +20,7 @@ export async function GET(
       )
     }
 
-    // Increment click count
-    await prisma.url.update({
-      where: { id: url.id },
-      data: { clicks: url.clicks + 1 }
-    })
+    await registerRedirectClick(url, request.headers);
 
     return NextResponse.redirect(url.originalUrl)
 
