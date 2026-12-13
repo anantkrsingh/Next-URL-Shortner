@@ -15,7 +15,7 @@ export const MOVED_BLOG_SLUGS = [
 const SITE_ROUTES = new Set([
   "about-us", "account", "analytics", "api", "api-docs", "blogs", "click-counter",
   "contact", "cookie-policy", "login", "pricing", "privacy-policy", "refund-policy",
-  "signup", "terms-of-service", "unshorten", "_next", "_vercel",
+  "signup", "terms-of-service", "text-to-qr", "unshorten", "_next", "_vercel",
   ...MOVED_BLOG_SLUGS,
 ]);
 
