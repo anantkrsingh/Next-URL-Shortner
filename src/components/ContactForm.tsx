@@ -55,7 +55,7 @@ export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "
       </div>
       {isRemoval ? (
         <div>
-          <label htmlFor="reason" className={labelClass}>Reason for removal</label>
+          <label htmlFor="reason" className={labelClass}>Reason for reporting</label>
           <select id="reason" name="reason" required defaultValue="" disabled={loading} className={fieldClass}>
             <option value="" disabled>Select a reason</option>
             {Object.entries(removalReasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -77,13 +77,13 @@ export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "
       )}
       {success && (
         <p role="status" className="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">
-          {isRemoval ? "Request received. We’ll review the link before taking any action." : "Thanks, your message was sent. We typically reply within 1–2 business days."}
+          {isRemoval ? "Report received. We’ll review the link before taking any action." : "Thanks, your message was sent. We typically reply within 1–2 business days."}
         </p>
       )}
 
       <button type="submit" disabled={loading} className="glass-btn w-fit px-6 py-2.5 font-semibold disabled:opacity-60">
         <PendingAction pending={loading} label={isRemoval ? "Submitting…" : "Sending…"}>
-          {isRemoval ? "Submit removal request" : "Send message"}
+          {isRemoval ? "Submit report" : "Send message"}
         </PendingAction>
       </button>
     </form>

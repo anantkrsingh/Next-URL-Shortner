@@ -1,9 +1,10 @@
 export const removalReasons = {
-  abuse: "Spam, scam, or phishing",
-  malware: "Malware or harmful content",
+  abuse: "Phishing or scam",
+  malware: "Malware or malicious website",
+  spam: "Spam",
   privacy: "Personal information",
   copyright: "Copyright or trademark",
-  owner: "I own this short link",
+  owner: "I own this link and want it removed",
   other: "Other",
 } as const;
 
@@ -32,14 +33,14 @@ export function getRemovalRequest(body: Record<string, unknown>) {
     return { error: "Enter a valid short URL." } as const;
   }
   if (!Object.prototype.hasOwnProperty.call(removalReasons, reason)) {
-    return { error: "Select a reason for the request." } as const;
+    return { error: "Select a reason for the report." } as const;
   }
   if (!details || details.length > removalLimits.details) {
     return { error: "Describe why the link should be reviewed, using 2,000 characters or fewer." } as const;
   }
 
   return {
-    subject: "URL removal request",
+    subject: "TinyUR link report",
     message: `Short URL: ${shortUrl}\nReason: ${removalReasons[reason as RemovalReason]}\n\n${details}`,
   } as const;
 }
