@@ -55,9 +55,10 @@ export default function ContactPage() {
           <h2 className="text-2xl font-bold text-neutral-900">Common requests</h2>
           <div className="space-y-4 text-neutral-700">
             <p>
-              <strong className="text-neutral-900">Remove a short link:</strong> Email
-              the full tinyur.in URL and a short reason. We review abuse, malware,
-              and copyright reports.
+              <Link prefetch={false} href="/contact/remove-url" className="font-semibold text-blue-800 underline underline-offset-4">
+                Request URL removal
+              </Link>{" "}
+              if you want us to review a TinyUR short link.
             </p>
             <p>
               <strong className="text-neutral-900">Privacy:</strong> To access, correct,

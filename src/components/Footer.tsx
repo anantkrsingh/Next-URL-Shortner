@@ -128,6 +128,11 @@ function Footer() {
             >
               contact@tinyur.in
             </a>
+            <p className="mt-2 text-sm text-neutral-600">
+              <Link prefetch={false} href="/contact/remove-url" className="hover:text-neutral-900 hover:underline">
+                Request URL removal
+              </Link>
+            </p>
             <p className="mt-3 text-sm text-neutral-500">India · Mon–Fri, 9:00 AM – 6:00 PM IST</p>
           </div>
         </div>
