@@ -3,7 +3,7 @@
 import { type FormEvent, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { FiDownload, FiExternalLink } from "react-icons/fi";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { PendingAction } from "@/components/ui/progress-indicator";
 import { useShortenUrl } from "@/hooks/useShorten";
 import { MAX_QR_INPUT_LENGTH, parseQrInput } from "@/lib/qrInput";
@@ -114,9 +114,11 @@ export default function TextToQr() {
                 <FiExternalLink className="size-3.5 shrink-0" aria-hidden />
               </a>
             ) : <p className="mb-4 text-sm text-neutral-600">Scan to read the text</p>}
-            <a href={result.png} download="tinyur-qr-code.png" className={buttonVariants({ variant: "outline" })}>
-              <FiDownload className="size-4" aria-hidden /> Download PNG
-            </a>
+            <Button variant="outline" asChild>
+              <a href={result.png} download="tinyur-qr-code.png">
+                <FiDownload className="size-4" aria-hidden /> Download PNG
+              </a>
+            </Button>
           </>
         )}
       </section>
