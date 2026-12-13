@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 
 export default function BlogHowUrlShortenersWork() {
   return (
-    <article className="prose prose-invert max-w-3xl mx-auto px-4 py-10">
+    <article className="blog-article">
       {/* Breadcrumbs for UX + SEO */}
       <nav aria-label="Breadcrumb" className="text-sm mb-4">
         <ol className="flex items-center gap-2 opacity-80">
