@@ -17,6 +17,28 @@ For production with MongoDB Atlas:
 DATABASE_URL="mongodb+srv://username:password@cluster.mongodb.net/url-shortener?retryWrites=true&w=majority"
 ```
 
+#### Contact and link-report notifications (Resend)
+
+To receive notifications at `contact@tinyur.in`, verify a sending domain or
+subdomain in [Resend](https://resend.com/docs/dashboard/domains/introduction),
+then add these **server-only** variables to the deployed app's environment:
+
+```dotenv
+RESEND_API_KEY="re_your_sending_key"
+RESEND_FROM_EMAIL="TinyUR <notifications@notify.tinyur.in>"
+```
+
+Use a sender on the exact domain you verified. The sender is separate from the
+recipient; keep the existing inbound mail routing for `contact@tinyur.in`.
+Don't commit the API key or prefix it with `NEXT_PUBLIC_`. After restarting
+or redeploying, submit a harmless test in both Contact and Report a link and
+verify the messages arrive. They have distinct subjects, and Reply goes to the
+address submitted with the form. No automatic replies are sent.
+
+A notification outage does not discard new submissions. They are saved in the
+`contacts` collection first. When a notification fails, server logs contain
+the saved record ID for investigation (not the message itself).
+
 ### 2. Install Dependencies
 ```bash
 npm install
