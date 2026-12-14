@@ -25,6 +25,7 @@
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
     "firebase": "^12.6.0",
+    "google-auth-library": "^10.9.1",
     "ioredis": "^5.8.2",
     "jose": "^6.2.9",
     "motion": "^12.23.22",
