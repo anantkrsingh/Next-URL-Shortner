@@ -19,6 +19,8 @@ model Url {
   originalUrl String
   shortCode   String       @unique
   customAlias String?
+  // Installer scripts/link-path-index.mjs owns the MongoDB unique multikey index.
+  publicPathKeys String[] @default([])
   prefix      String?
   domainId    String?      @db.ObjectId
   createdAt   DateTime     @default(now())

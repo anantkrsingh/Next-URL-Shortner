@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
 import {
+  isLinkUniqueConflict,
+  linkPathsUnavailable,
+  publicLinkPathIndexReady,
+  publicLinkPathKeys,
+} from "@/lib/publicLinkPaths";
+import {
   ALIAS_RE,
   formatPrefixedUrl,
   generateShortCode,
@@ -79,57 +85,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: domainRes.error }, { status: 400 });
   }
 
-  if (customAlias) {
-    const existingAlias = await prisma.url.findFirst({
-      where: {
-        prefix: prefixRes.prefix,
-        OR: [{ customAlias }, { shortCode: customAlias }],
-      },
-      select: { id: true },
-    });
-    if (existingAlias) {
-      return NextResponse.json(
-        {
-          error: `Alias "${customAlias}" is already in use under prefix "${prefixRes.prefix}".`,
+  if (!(await publicLinkPathIndexReady())) return linkPathsUnavailable();
+
+  const prefix = prefixRes.prefix;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const shortCode = generateShortCode(5);
+    try {
+      const created = await prisma.url.create({
+        data: {
+          originalUrl,
+          prefix,
+          shortCode,
+          customAlias: customAlias ?? null,
+          publicPathKeys: publicLinkPathKeys(prefix, shortCode, customAlias),
+          domainId: domainRes?.id ?? null,
+          userId: auth.user.id,
         },
-        { status: 409 }
-      );
+      });
+      return NextResponse.json(formatPrefixedUrl(created, domainRes?.hostname ?? null), {
+        status: 201,
+      });
+    } catch (error) {
+      if (!isLinkUniqueConflict(error)) throw error;
+      if (customAlias) {
+        const key = publicLinkPathKeys(prefix, customAlias, null)[0];
+        const taken = await prisma.url.findFirst({
+          where: { publicPathKeys: { has: key } },
+          select: { id: true },
+        });
+        if (taken) {
+          return NextResponse.json(
+            { error: `Alias "${customAlias}" is already in use under prefix "${prefix}".` },
+            { status: 409 },
+          );
+        }
+      }
+      // The generated code was taken, so try a different one.
     }
   }
-
-  let shortCode = "";
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const candidate = generateShortCode(5);
-    const exists = await prisma.url.findUnique({
-      where: { shortCode: candidate },
-      select: { id: true },
-    });
-    if (!exists) {
-      shortCode = candidate;
-      break;
-    }
-  }
-
-  if (!shortCode) {
-    return NextResponse.json(
-      { error: "Could not generate unique short code." },
-      { status: 409 }
-    );
-  }
-
-  const created = await prisma.url.create({
-    data: {
-      originalUrl,
-      prefix: prefixRes.prefix,
-      shortCode,
-      customAlias: customAlias ?? null,
-      domainId: domainRes?.id ?? null,
-      userId: auth.user.id,
-    },
-  });
-
   return NextResponse.json(
-    formatPrefixedUrl(created, domainRes?.hostname ?? null),
-    { status: 201 }
+    { error: "Could not generate a unique short code. Please try again." },
+    { status: 503 },
   );
 }

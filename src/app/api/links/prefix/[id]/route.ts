@@ -3,6 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
 import { isReservedLinkSegment } from "@/lib/reservedLinkSegments";
 import {
+  isLinkUniqueConflict,
+  linkPathsUnavailable,
+  publicLinkPathIndexReady,
+  publicLinkPathKeys,
+} from "@/lib/publicLinkPaths";
+import {
   ALIAS_RE,
   formatPrefixedUrl,
   normalizePrefix,
@@ -81,23 +87,6 @@ export async function PATCH(
     return NextResponse.json({ error: "This alias is reserved" }, { status: 400 });
   }
 
-  if (nextAlias && (typeof body?.prefix === "string" || body?.customAlias !== undefined)) {
-    const collision = await prisma.url.findFirst({
-      where: {
-        id: { not: existing.id },
-        prefix: nextPrefix,
-        OR: [{ customAlias: nextAlias }, { shortCode: nextAlias }],
-      },
-      select: { id: true },
-    });
-    if (collision) {
-      return NextResponse.json(
-        { error: `Alias "${nextAlias}" is already in use under prefix "${nextPrefix}".` },
-        { status: 409 }
-      );
-    }
-  }
-
   const nextDomainId =
     body?.domainId !== undefined
       ? (typeof body.domainId === "string" && body.domainId.trim()) || null
@@ -107,17 +96,53 @@ export async function PATCH(
     return NextResponse.json({ error: domainRes.error }, { status: 400 });
   }
 
-  const updated = await prisma.url.update({
-    where: { id: existing.id },
-    data: {
-      originalUrl: nextOriginalUrl,
-      prefix: nextPrefix,
-      customAlias: nextAlias,
-      domainId: domainRes?.id ?? null,
-    },
-  });
+  const pathChanged = nextPrefix !== existing.prefix || nextAlias !== existing.customAlias;
+  if (pathChanged && !(await publicLinkPathIndexReady())) return linkPathsUnavailable();
 
-  return NextResponse.json(formatPrefixedUrl(updated, domainRes?.hostname ?? null));
+  try {
+    const updated = await prisma.url.update({
+      where: {
+        id: existing.id,
+        userId: auth.user.id,
+        // Don't silently replace a concurrent rename or move. Prisma returns
+        // null for both missing legacy fields and explicit MongoDB nulls.
+        ...(pathChanged && {
+          AND: [
+            existing.prefix === null
+              ? { OR: [{ prefix: null }, { prefix: { isSet: false } }] }
+              : { prefix: existing.prefix },
+            existing.customAlias === null
+              ? { OR: [{ customAlias: null }, { customAlias: { isSet: false } }] }
+              : { customAlias: existing.customAlias },
+          ],
+        }),
+      },
+      data: {
+        ...(typeof body?.originalUrl === "string" && { originalUrl: nextOriginalUrl }),
+        ...(body?.domainId !== undefined && { domainId: domainRes?.id ?? null }),
+        ...(pathChanged && {
+          prefix: nextPrefix,
+          customAlias: nextAlias,
+          publicPathKeys: publicLinkPathKeys(nextPrefix, existing.shortCode, nextAlias),
+        }),
+      },
+    });
+    return NextResponse.json(formatPrefixedUrl(updated, domainRes?.hostname ?? null));
+  } catch (error) {
+    if (isLinkUniqueConflict(error)) {
+      return NextResponse.json(
+        { error: "That link path is already in use. Choose a different prefix or alias." },
+        { status: 409 },
+      );
+    }
+    if (error && typeof error === "object" && "code" in error && error.code === "P2025") {
+      return NextResponse.json(
+        { error: "This link was changed or removed. Refresh and try again." },
+        { status: 409 },
+      );
+    }
+    throw error;
+  }
 }
 
 export async function DELETE(
