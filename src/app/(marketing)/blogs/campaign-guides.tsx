@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 
@@ -70,5 +71,24 @@ export function GuideArticle({
         <Link prefetch={false} href={related.href} className="font-bold underline underline-offset-4">{related.title}</Link>
       </aside>
     </article>
+  );
+}
+
+export function ShortenerWalkthrough() {
+  return (
+    <figure className="my-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <Image
+        src="/share/url-shortener.jpg"
+        width={1200}
+        height={630}
+        sizes="(max-width: 768px) 100vw, 768px"
+        alt="TinyUR URL shortener with a field for the original URL and an optional custom alias"
+        className="h-auto w-full"
+      />
+      <figcaption className="px-5 pb-4 pt-3 text-sm text-slate-600">
+        The TinyUR shortener: paste a tagged destination, optionally choose an alias, then shorten the URL.
+        Choose your verified domain in the branded-link workflow if you use one.
+      </figcaption>
+    </figure>
   );
 }

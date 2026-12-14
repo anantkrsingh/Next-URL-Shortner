@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         </Link>
         
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
-        <p className="text-gray-600 mb-8">Last updated: August 18, 2026</p>
+        <p className="text-gray-600 mb-8">Last updated: December 14, 2026</p>
 
         <div className="prose prose-gray max-w-none space-y-8">
           <section>
@@ -75,10 +75,15 @@ export default function PrivacyPolicyPage() {
               . We may use analytics to understand how the site is used.
             </p>
             <p className="text-gray-700 leading-relaxed mb-4">
-              This site displays advertisements served by Google AdSense. Google and its partners
-              use cookies to serve and measure ads, including ads based on your visits to this
-              site and other sites. We do not sell your personal information. Advertising partners
-              process data under their own policies.
+              TinyUR uses an AdSense verification tag, which does not by itself load ads.
+              If we enable Google AdSense on eligible pages, Google and its partners may
+              use cookies, web beacons, IP addresses, or other identifiers to serve and
+              measure ads. Where required, you will be offered advertising consent choices.
+              See{" "}
+              <a href="https://policies.google.com/technologies/partner-sites" className="text-blue-600 hover:text-blue-700">
+                how Google uses information from partner sites
+              </a>
+              . We do not sell your personal information.
             </p>
             <p className="text-gray-700 leading-relaxed">
               You can opt out of personalized Google ads at{" "}
