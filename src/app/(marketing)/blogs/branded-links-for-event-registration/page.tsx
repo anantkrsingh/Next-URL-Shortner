@@ -22,7 +22,7 @@ export default function EventRegistrationGuide() {
       </section>
       <section aria-labelledby="print-test">
         <h2 id="print-test">Scan the final proof before you print</h2>
-        <p>Generate the QR code from the editable short link for the poster, not straight from the form URL. Scan the final artwork at its intended size and check that it opens the right form on a phone. Print the short link below the code for visitors who prefer to type it.</p>
+        <p>Download the QR code directly from the editable branded short link for the poster, not from the form URL. Pasting the branded link into the free Text to QR tool would wrap it in a new tinyur.in link. Scan the final artwork at its intended size and check that it opens the right form on a phone. Print the short link below the code for visitors who prefer to type it.</p>
         <p>If the form moves, update the short link’s destination, preserve its tags, and scan the same artwork again. See the <Link href="/blogs/qr-codes-vs-short-links">QR codes and short links guide</Link> for print tips.</p>
       </section>
       <section aria-labelledby="results">

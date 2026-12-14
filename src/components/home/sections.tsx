@@ -155,6 +155,12 @@ export default function HomeSections() {
               short links from their own products.
             </p>
             <p>
+              Need a QR code for a flyer? Use the{" "}
+              <Link href="/text-to-qr" className="font-semibold text-blue-700 underline underline-offset-4">free text and URL QR code generator</Link>{" "}
+              to make a downloadable PNG. For an event, see how to{" "}
+              <Link href="/blogs/branded-links-for-event-registration" className="font-semibold text-blue-700 underline underline-offset-4">track registration links by channel</Link>.
+            </p>
+            <p>
               Common uses include WhatsApp broadcasts, Instagram bios (one clean
               link), email campaigns that should not break across lines, SMS
               character limits, YouTube descriptions, and offline materials such as
