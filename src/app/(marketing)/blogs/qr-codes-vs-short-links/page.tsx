@@ -60,7 +60,8 @@ export default function QrCodesVsShortLinksPage() {
               A short link and a QR code both exist to remove friction between someone encountering your brand and them landing on your page. A short link removes the friction of typing a long, ugly URL. A QR code removes the friction of typing anything at all — a camera does the work.
             </p>
             <p className="text-slate-700 leading-relaxed">
-              They aren&apos;t competitors so much as two ends of the same pipe. In fact, nearly every QR code you scan is secretly pointing at a short link under the hood, because short codes are what makes the resulting square pattern simple enough to scan reliably.
+              A QR code can contain a full URL, a short link, or plain text. Short links usually make for less dense codes because there are fewer characters to encode. For a quick example, try the{" "}
+              <Link href="/text-to-qr" className="font-semibold text-blue-800 underline underline-offset-2">TinyUR text and URL QR code generator</Link>.
             </p>
           </section>
 
