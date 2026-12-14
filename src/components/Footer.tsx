@@ -79,6 +79,11 @@ function Footer() {
                 </Link>
               </li>
               <li>
+                <Link prefetch={false} href="/text-to-qr" className="hover:text-neutral-900">
+                  Text to QR
+                </Link>
+              </li>
+              <li>
                 <Link prefetch={false} href="/click-counter" className="hover:text-neutral-900">
                   URL Click Counter
                 </Link>
