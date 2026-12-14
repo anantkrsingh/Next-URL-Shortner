@@ -128,6 +128,11 @@ function Footer() {
             >
               contact@tinyur.in
             </a>
+            <p className="mt-2 text-sm text-neutral-600">
+              <Link prefetch={false} href="/contact/report" className="hover:text-neutral-900 hover:underline">
+                Report a link
+              </Link>
+            </p>
             <p className="mt-3 text-sm text-neutral-500">India · Mon–Fri, 9:00 AM – 6:00 PM IST</p>
           </div>
         </div>
@@ -148,7 +153,16 @@ function Footer() {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-6 border-t border-neutral-200 pt-6 md:flex-row md:items-center">
-          <p className="text-sm text-neutral-500">© {new Date().getFullYear()} TinyUR. All rights reserved.</p>
+          <div className="space-y-1 text-sm text-neutral-600">
+            <p>
+              TinyUR is operated by{" "}
+              <a href="https://zodxlabs.com/" className="font-semibold text-neutral-900 underline underline-offset-4 hover:text-blue-800">
+                ZODX LABS PVT LTD
+              </a>
+              .
+            </p>
+            <p>© {new Date().getFullYear()} ZODX LABS PVT LTD. All rights reserved.</p>
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="https://github.com/anantkrsingh/Next-URL-Shortner"

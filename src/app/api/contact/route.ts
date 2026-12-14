@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getRemovalRequest } from "@/lib/removalRequest";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -9,13 +10,21 @@ function trimField(value: unknown, max: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
   try {
-    const body = await request.json();
 
     const name = trimField(body.name, 120);
     const email = trimField(body.email, 254).toLowerCase();
-    const subject = trimField(body.subject, 200);
-    const message = trimField(body.message, 5000);
+    const removal = body.requestType === "url-removal" ? getRemovalRequest(body) : null;
+    if (removal && "error" in removal) {
+      return NextResponse.json({ error: removal.error }, { status: 400 });
+    }
+    const subject = removal?.subject ?? trimField(body.subject, 200);
+    const message = removal?.message ?? trimField(body.message, 5000);
 
     if (!name || !email || !subject || !message) {
       return NextResponse.json(
@@ -40,7 +49,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error saving contact message:", error);
+    console.error("Error saving contact message:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json(
       { error: "Could not send your message. Please try again." },
       { status: 500 }
