@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Short from "@/components/short";
 import { Metadata } from "next";
 import HomeSections from "@/components/home/sections";
@@ -45,6 +46,11 @@ export default function Home() {
         <HeroDoodles />
         <div className="relative z-10 w-full max-w-3xl">
           <Short />
+          <p className="mt-3 text-center text-sm text-neutral-600">
+            <Link prefetch={false} href="/contact/report" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">
+              Report a link
+            </Link>
+          </p>
           <RecentLinksSection />
         </div>
       </div>

@@ -2,18 +2,22 @@
 
 import { PendingAction } from "@/components/ui/progress-indicator";
 import { useSendContactMessage } from "@/hooks/useContact";
-import { removalLimits, removalReasons } from "@/lib/removalRequest";
+import { countWords, removalLimits, removalReasons, reportLengthError } from "@/lib/removalRequest";
 import { useState, type FormEvent } from "react";
 
 const fieldClass = "w-full light-input px-4 py-2.5 disabled:opacity-60";
+const helpClass = "mt-1 text-xs text-neutral-600";
 const labelClass = "mb-1 block text-sm font-semibold text-gray-800";
 
 export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "url-removal" }) {
   const isRemoval = mode === "url-removal";
   const [success, setSuccess] = useState(false);
+  const [reportName, setReportName] = useState("");
+  const [description, setDescription] = useState("");
+  const [validationError, setValidationError] = useState("");
   const sendMessage = useSendContactMessage();
   const loading = sendMessage.isPending;
-  const error = sendMessage.error instanceof Error ? sendMessage.error.message : "";
+  const error = validationError || (sendMessage.error instanceof Error ? sendMessage.error.message : "");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -25,12 +29,17 @@ export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "
     const email = get("email");
     const message = get("message");
     setSuccess(false);
+    const lengthError = isRemoval ? reportLengthError(name, message) : "";
+    setValidationError(lengthError);
+    if (lengthError) return;
 
     try {
       await sendMessage.mutateAsync(isRemoval
         ? { name, email, requestType: "url-removal", shortUrl: get("shortUrl"), reason: get("reason"), message }
         : { name, email, subject: get("subject"), message });
       form.reset();
+      setReportName("");
+      setDescription("");
       setSuccess(true);
     } catch {
       // The form shows the mutation error and keeps the visitor's input.
@@ -42,16 +51,22 @@ export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "
       {isRemoval && (
         <div>
           <label htmlFor="short-url" className={labelClass}>Short URL</label>
-          <input id="short-url" name="shortUrl" type="url" required maxLength={removalLimits.url} placeholder="https://tinyur.in/example" autoCapitalize="none" spellCheck={false} disabled={loading} className={fieldClass} />
+          <input id="short-url" name="shortUrl" type="url" required maxLength={removalLimits.url} aria-describedby="short-url-limit" placeholder="https://tinyur.in/example" autoCapitalize="none" spellCheck={false} disabled={loading} className={fieldClass} />
+          <p id="short-url-limit" className={helpClass}>One URL, up to {removalLimits.url.toLocaleString("en-US")} characters.</p>
         </div>
       )}
       <div>
         <label htmlFor="name" className={labelClass}>Your name</label>
-        <input id="name" name="name" type="text" required maxLength={120} autoComplete="name" disabled={loading} className={fieldClass} />
+        <input id="name" name="name" type="text" required maxLength={removalLimits.name} autoComplete="name" aria-describedby="name-limit" onChange={isRemoval ? (e) => { setReportName(e.target.value); setValidationError(""); } : undefined} disabled={loading} className={fieldClass} />
+        <p id="name-limit" className={helpClass}>
+          {isRemoval ? `${countWords(reportName)}/${removalLimits.nameWords} words · ` : ""}
+          Up to {removalLimits.name} characters.
+        </p>
       </div>
       <div>
         <label htmlFor="email" className={labelClass}>Email address</label>
-        <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" disabled={loading} className={fieldClass} />
+        <input id="email" name="email" type="email" required maxLength={removalLimits.email} autoComplete="email" aria-describedby="email-limit" disabled={loading} className={fieldClass} />
+        <p id="email-limit" className={helpClass}>One email address, up to {removalLimits.email} characters.</p>
       </div>
       {isRemoval ? (
         <div>
@@ -64,12 +79,16 @@ export default function ContactForm({ mode = "contact" }: { mode?: "contact" | "
       ) : (
         <div>
           <label htmlFor="subject" className={labelClass}>Subject</label>
-          <input id="subject" name="subject" type="text" required maxLength={200} disabled={loading} className={fieldClass} />
+          <input id="subject" name="subject" type="text" required maxLength={200} aria-describedby="subject-limit" disabled={loading} className={fieldClass} />
+          <p id="subject-limit" className={helpClass}>Up to 200 characters.</p>
         </div>
       )}
       <div>
-        <label htmlFor="message" className={labelClass}>{isRemoval ? "Why should we review this link?" : "Message"}</label>
-        <textarea id="message" name="message" required maxLength={isRemoval ? removalLimits.details : 5000} rows={5} disabled={loading} className={fieldClass} />
+        <label htmlFor="message" className={labelClass}>{isRemoval ? "Description" : "Message"}</label>
+        <textarea id="message" name="message" required maxLength={isRemoval ? removalLimits.details : 5000} rows={5} aria-describedby="message-limit" onChange={isRemoval ? (e) => { setDescription(e.target.value); setValidationError(""); } : undefined} disabled={loading} className={fieldClass} />
+        <p id="message-limit" className={helpClass}>
+          {isRemoval ? `${description.length}/${removalLimits.details} characters · ${countWords(description)}/${removalLimits.detailsWords} words` : "Up to 5,000 characters."}
+        </p>
       </div>
 
       {error && (
