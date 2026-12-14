@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function ReactVsNextJSPage() {
   return (
-    <article className="prose prose-invert max-w-3xl mx-auto px-4 py-10">
+    <article className="blog-article">
       {/* Breadcrumbs for UX + SEO */}
       <nav aria-label="Breadcrumb" className="text-sm mb-4">
         <ol className="flex items-center gap-2 opacity-80">
@@ -170,7 +170,7 @@ export default function ReactVsNextJSPage() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Basic React component</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`import { useState } from 'react';
 
 function Counter() {
@@ -251,7 +251,7 @@ function Counter() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Basic Next.js page (App Router)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`// app/page.tsx
 export default function Home() {
   return (
@@ -358,7 +358,7 @@ export default function Home() {
         <h2 className="text-2xl font-semibold">Routing comparison</h2>
 
         <h3 className="text-xl font-semibold mt-6">React (with React Router)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -381,7 +381,7 @@ function App() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Next.js (Pages Router)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <pre>{`pages/
   index.tsx         → /
   about.tsx         → /about
@@ -396,7 +396,7 @@ function App() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Next.js (App Router - newest)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <pre>{`app/
   page.tsx          → /
   about/
@@ -505,7 +505,7 @@ function App() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Example: Next.js metadata</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`// app/page.tsx
 export const metadata = {
   title: 'My Page Title',
@@ -526,54 +526,54 @@ export default function Page() {
       <section id="features" className="mt-8">
         <h2 className="text-2xl font-semibold">Feature comparison</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="min-w-full border-collapse border border-gray-600 text-sm">
+          <table className="min-w-full border-collapse border border-slate-300 text-sm">
             <thead>
-              <tr className="bg-gray-800">
-                <th className="border border-gray-600 px-4 py-2 text-left">Feature</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">React</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">Next.js</th>
+              <tr className="bg-slate-200">
+                <th className="border border-slate-300 px-4 py-2 text-left">Feature</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">React</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">Next.js</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Rendering</td>
-                <td className="border border-gray-600 px-4 py-2">Client-side only</td>
-                <td className="border border-gray-600 px-4 py-2">SSR, SSG, ISR, CSR</td>
+                <td className="border border-slate-300 px-4 py-2">Rendering</td>
+                <td className="border border-slate-300 px-4 py-2">Client-side only</td>
+                <td className="border border-slate-300 px-4 py-2">SSR, SSG, ISR, CSR</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Routing</td>
-                <td className="border border-gray-600 px-4 py-2">External library needed</td>
-                <td className="border border-gray-600 px-4 py-2">File-based, built-in</td>
+                <td className="border border-slate-300 px-4 py-2">Routing</td>
+                <td className="border border-slate-300 px-4 py-2">External library needed</td>
+                <td className="border border-slate-300 px-4 py-2">File-based, built-in</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Code splitting</td>
-                <td className="border border-gray-600 px-4 py-2">Manual</td>
-                <td className="border border-gray-600 px-4 py-2">Automatic</td>
+                <td className="border border-slate-300 px-4 py-2">Code splitting</td>
+                <td className="border border-slate-300 px-4 py-2">Manual</td>
+                <td className="border border-slate-300 px-4 py-2">Automatic</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">SEO</td>
-                <td className="border border-gray-600 px-4 py-2">Challenging</td>
-                <td className="border border-gray-600 px-4 py-2">Excellent</td>
+                <td className="border border-slate-300 px-4 py-2">SEO</td>
+                <td className="border border-slate-300 px-4 py-2">Challenging</td>
+                <td className="border border-slate-300 px-4 py-2">Excellent</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">API routes</td>
-                <td className="border border-gray-600 px-4 py-2">No</td>
-                <td className="border border-gray-600 px-4 py-2">Yes</td>
+                <td className="border border-slate-300 px-4 py-2">API routes</td>
+                <td className="border border-slate-300 px-4 py-2">No</td>
+                <td className="border border-slate-300 px-4 py-2">Yes</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">TypeScript</td>
-                <td className="border border-gray-600 px-4 py-2">Manual setup</td>
-                <td className="border border-gray-600 px-4 py-2">First-class support</td>
+                <td className="border border-slate-300 px-4 py-2">TypeScript</td>
+                <td className="border border-slate-300 px-4 py-2">Manual setup</td>
+                <td className="border border-slate-300 px-4 py-2">First-class support</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Image optimization</td>
-                <td className="border border-gray-600 px-4 py-2">No</td>
-                <td className="border border-gray-600 px-4 py-2">Built-in</td>
+                <td className="border border-slate-300 px-4 py-2">Image optimization</td>
+                <td className="border border-slate-300 px-4 py-2">No</td>
+                <td className="border border-slate-300 px-4 py-2">Built-in</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Deployment</td>
-                <td className="border border-gray-600 px-4 py-2">Static hosting</td>
-                <td className="border border-gray-600 px-4 py-2">Vercel, Node server, static</td>
+                <td className="border border-slate-300 px-4 py-2">Deployment</td>
+                <td className="border border-slate-300 px-4 py-2">Static hosting</td>
+                <td className="border border-slate-300 px-4 py-2">Vercel, Node server, static</td>
               </tr>
             </tbody>
           </table>

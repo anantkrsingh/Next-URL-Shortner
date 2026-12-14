@@ -1,0 +1,82 @@
+.blog-shell {
+  min-height: 100%;
+  background: #f8fafc;
+  color: #0f172a;
+  color-scheme: light;
+}
+.blog-shell :focus-visible {
+  outline: 2px solid #2c5ff6;
+  outline-offset: 4px;
+}
+.blog-shell [id] { scroll-margin-top: 7rem; }
+.blog-article {
+  width: min(calc(100% - 2.5rem), 54rem);
+  margin-inline: auto;
+  padding-block: 7rem 4.5rem;
+  overflow-wrap: anywhere;
+  color: #334155;
+  line-height: 1.75;
+  font-size: 1.0625rem;
+}
+.blog-article > header {
+  margin-bottom: 2.5rem;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  border: 1px solid #dbe5fb;
+  border-radius: 1.75rem;
+  background: linear-gradient(150deg, #fff 40%, #edf3ff);
+}
+.blog-article > header h1 {
+  color: #0f172a;
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.blog-article > header > p:last-child {
+  margin: 1rem 0 0;
+  color: #475569;
+  line-height: 1.65;
+  opacity: 1;
+}
+.blog-article h2, .blog-article h3, .blog-article h4 {
+  color: #0f172a;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.blog-article section > h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+}
+.blog-article > section { margin-block: 2.5rem; }
+.blog-article > section > p { margin-block: .75rem; }
+.blog-article a:not(.blog-cta-button) { color: #214bc8; }
+.blog-article :where(p, li) > a,
+.blog-article a:hover:not(.blog-cta-button) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.blog-article :not(pre) > code {
+  background: #edf2ff;
+  color: #243e91;
+  padding: .1em .3em;
+  border-radius: .25rem;
+  font-size: .9em;
+}
+.blog-article pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  border: 1px solid #dbe4f0;
+  border-radius: .75rem;
+  color: #172554;
+  background: #f1f5fb;
+}
+.blog-article > nav[aria-label="Breadcrumb"] ol { flex-wrap: wrap; }
+.blog-article table { width: 100%; }
+.blog-article :where(th, td) { vertical-align: top; }
+.blog-cta-button { background: #2c5ff6; color: white; }
+.blog-cta-button:hover { background: #1f4cdb; }
+@media (max-width: 639px) {
+  .blog-article { padding-block: 6rem 3rem; }
+  .blog-article :where(section, div).p-8 { padding: 1.25rem; }
+}

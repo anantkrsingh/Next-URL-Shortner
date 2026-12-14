@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function SymmetricVsAsymmetricEncryptionPage() {
   return (
-    <article className="prose prose-invert max-w-3xl mx-auto px-4 py-10">
+    <article className="blog-article">
       {/* Breadcrumbs for UX + SEO */}
       <nav aria-label="Breadcrumb" className="text-sm mb-4">
         <ol className="flex items-center gap-2 opacity-80">
@@ -202,39 +202,39 @@ export default function SymmetricVsAsymmetricEncryptionPage() {
       <section id="comparison" className="mt-8">
         <h2 className="text-2xl font-semibold">Key differences</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="min-w-full border-collapse border border-gray-600">
+          <table className="min-w-full border-collapse border border-slate-300">
             <thead>
-              <tr className="bg-gray-800">
-                <th className="border border-gray-600 px-4 py-2 text-left">Aspect</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">Symmetric</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">Asymmetric</th>
+              <tr className="bg-slate-200">
+                <th className="border border-slate-300 px-4 py-2 text-left">Aspect</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">Symmetric</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">Asymmetric</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Keys</td>
-                <td className="border border-gray-600 px-4 py-2">One shared key</td>
-                <td className="border border-gray-600 px-4 py-2">Public + private key pair</td>
+                <td className="border border-slate-300 px-4 py-2">Keys</td>
+                <td className="border border-slate-300 px-4 py-2">One shared key</td>
+                <td className="border border-slate-300 px-4 py-2">Public + private key pair</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Speed</td>
-                <td className="border border-gray-600 px-4 py-2">Very fast</td>
-                <td className="border border-gray-600 px-4 py-2">Slow</td>
+                <td className="border border-slate-300 px-4 py-2">Speed</td>
+                <td className="border border-slate-300 px-4 py-2">Very fast</td>
+                <td className="border border-slate-300 px-4 py-2">Slow</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Key size</td>
-                <td className="border border-gray-600 px-4 py-2">128–256 bits</td>
-                <td className="border border-gray-600 px-4 py-2">2048–4096 bits</td>
+                <td className="border border-slate-300 px-4 py-2">Key size</td>
+                <td className="border border-slate-300 px-4 py-2">128–256 bits</td>
+                <td className="border border-slate-300 px-4 py-2">2048–4096 bits</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Key distribution</td>
-                <td className="border border-gray-600 px-4 py-2">Difficult (secure channel required)</td>
-                <td className="border border-gray-600 px-4 py-2">Easy (public keys shared openly)</td>
+                <td className="border border-slate-300 px-4 py-2">Key distribution</td>
+                <td className="border border-slate-300 px-4 py-2">Difficult (secure channel required)</td>
+                <td className="border border-slate-300 px-4 py-2">Easy (public keys shared openly)</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Use case</td>
-                <td className="border border-gray-600 px-4 py-2">Bulk data encryption</td>
-                <td className="border border-gray-600 px-4 py-2">Key exchange, digital signatures</td>
+                <td className="border border-slate-300 px-4 py-2">Use case</td>
+                <td className="border border-slate-300 px-4 py-2">Bulk data encryption</td>
+                <td className="border border-slate-300 px-4 py-2">Key exchange, digital signatures</td>
               </tr>
             </tbody>
           </table>
