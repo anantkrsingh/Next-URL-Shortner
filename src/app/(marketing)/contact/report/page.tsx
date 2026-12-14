@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 
 const title = "Report a Link | TinyUR";
@@ -15,15 +14,8 @@ export default function ReportLinkPage() {
   return (
     <div className="min-h-screen bg-neutral-50 px-4 pb-16 pt-28 text-neutral-950 sm:px-8 sm:pb-24">
       <div className="mx-auto max-w-5xl">
-        <Link prefetch={false} href="/contact" className="mb-6 inline-block text-sm font-semibold text-blue-800 underline-offset-4 hover:underline">
-          ← Back to Contact
-        </Link>
         <header className="mb-8 max-w-2xl">
-          <p className="mb-3 inline-block rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-900">Link safety</p>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Report a link</h1>
-          <p className="mt-4 text-lg leading-relaxed text-neutral-700">
-            Report phishing, scams, malware, or other abuse involving a TinyUR short link. We review reports before taking action.
-          </p>
         </header>
 
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

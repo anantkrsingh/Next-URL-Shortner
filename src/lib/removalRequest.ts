@@ -14,7 +14,21 @@ export type ContactSubmission =
   | { name: string; email: string; subject: string; message: string }
   | { name: string; email: string; requestType: "url-removal"; shortUrl: string; reason: string; message: string };
 
-export const removalLimits = { url: 2048, details: 2000 } as const;
+export const removalLimits = { url: 2048, name: 120, nameWords: 12, email: 254, details: 200, detailsWords: 40 } as const;
+
+export function countWords(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function reportLengthError(name: string, description: string) {
+  if (name.length > removalLimits.name || countWords(name) > removalLimits.nameWords) {
+    return `Enter a name of up to ${removalLimits.name} characters and ${removalLimits.nameWords} words.`;
+  }
+  if (description.length > removalLimits.details || countWords(description) > removalLimits.detailsWords) {
+    return `Description must be ${removalLimits.details} characters and ${removalLimits.detailsWords} words or fewer.`;
+  }
+  return "";
+}
 
 export function getRemovalRequest(body: Record<string, unknown>) {
   const shortUrl = typeof body.shortUrl === "string" ? body.shortUrl.trim() : "";
@@ -35,8 +49,13 @@ export function getRemovalRequest(body: Record<string, unknown>) {
   if (!Object.prototype.hasOwnProperty.call(removalReasons, reason)) {
     return { error: "Select a reason for the report." } as const;
   }
-  if (!details || details.length > removalLimits.details) {
-    return { error: "Describe why the link should be reviewed, using 2,000 characters or fewer." } as const;
+  if (!details) {
+    return { error: "Enter a brief description of the issue." } as const;
+  }
+  const lengthError = reportLengthError(typeof body.name === "string" ? body.name : "", typeof body.message === "string" ? body.message : "");
+  if (lengthError) return { error: lengthError } as const;
+  if (typeof body.email === "string" && body.email.length > removalLimits.email) {
+    return { error: `Email address must be ${removalLimits.email} characters or fewer.` } as const;
   }
 
   return {
