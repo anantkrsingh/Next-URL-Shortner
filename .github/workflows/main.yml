@@ -17,6 +17,9 @@ jobs:
           docker compose down || true
 
       - name: Create .env file for Next.js
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
         run: |
           cat > .env << EOF
           DATABASE_URL=${{ secrets.DATABASE_URL }}
@@ -35,6 +38,8 @@ jobs:
           GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REDIRECT_URI=https://tinyur.in/api/auth/google/callback
           EOF
+          chmod 600 .env
+          printf 'RESEND_API_KEY=%s\nRESEND_FROM_EMAIL=%s\n' "$RESEND_API_KEY" "$RESEND_FROM_EMAIL" >> .env
 
       - name: Start Redis container
         run: |

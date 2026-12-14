@@ -28,6 +28,10 @@ RESEND_API_KEY="re_your_sending_key"
 RESEND_FROM_EMAIL="TinyUR <notifications@notify.tinyur.in>"
 ```
 
+For the GitHub Actions deployment, add `RESEND_API_KEY` as a repository
+Actions secret and `RESEND_FROM_EMAIL` as a repository Actions variable. For
+a manual deployment, set both in the server environment or local `.env`.
+
 Use a sender on the exact domain you verified. The sender is separate from the
 recipient; keep the existing inbound mail routing for `contact@tinyur.in`.
 Don't commit the API key or prefix it with `NEXT_PUBLIC_`. After restarting
