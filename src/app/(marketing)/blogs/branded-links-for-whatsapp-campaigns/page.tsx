@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { campaignGuides, GuideArticle, guideMetadata } from "../campaign-guides";
+import { campaignGuides, GuideArticle, guideMetadata, ShortenerWalkthrough } from "../campaign-guides";
 
 export const metadata = guideMetadata(campaignGuides.whatsapp);
 
@@ -15,6 +15,17 @@ export default function WhatsAppCampaignGuide() {
         <h2 id="campaign-tags">Add tags before you shorten</h2>
         <p>On the two destination URLs, use the same campaign name, such as <code>utm_campaign=saturday-trial</code>. Give WhatsApp <code>utm_source=whatsapp&amp;utm_medium=messaging</code> and give email <code>utm_source=newsletter&amp;utm_medium=email</code>.</p>
         <p>Shorten the two tagged destinations and record which link belongs in which message. See the <Link href="/blogs/utm-parameters-guide">UTM guide</Link> for more examples.</p>
+      </section>
+      <section aria-labelledby="whatsapp-walkthrough">
+        <h2 id="whatsapp-walkthrough">Create the WhatsApp link in TinyUR</h2>
+        <p>For the studio example, the full WhatsApp destination could look like this:</p>
+        <p><code className="break-all">https://studio.example.com/book?utm_campaign=saturday-trial&amp;utm_source=whatsapp&amp;utm_medium=messaging</code></p>
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>Replace the example address with your public booking page, then paste the tagged URL into the <Link href="/">TinyUR shortener</Link>.</li>
+          <li>Use an optional alias like <code>saturday-wa</code>. For email, shorten a separate destination with the email tags, rather than copying the WhatsApp link.</li>
+          <li>Before sharing, open both links. Confirm they lead to the same booking form but keep their different source and medium tags.</li>
+        </ol>
+        <ShortenerWalkthrough />
       </section>
       <section aria-labelledby="phone-test">
         <h2 id="phone-test">Test the message on a phone</h2>

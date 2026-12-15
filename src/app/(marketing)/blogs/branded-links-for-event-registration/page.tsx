@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { campaignGuides, GuideArticle, guideMetadata } from "../campaign-guides";
+import { campaignGuides, GuideArticle, guideMetadata, ShortenerWalkthrough } from "../campaign-guides";
 
 export const metadata = guideMetadata(campaignGuides.events);
 
@@ -19,6 +19,17 @@ export default function EventRegistrationGuide() {
         <h2 id="tagging">Tag the destination before shortening</h2>
         <p>Keep the campaign name the same across all three destination URLs, such as <code>utm_campaign=maker-fair</code>. Give each placement its own source. For the organizer’s email, try <code>utm_source=organizer&amp;utm_medium=email</code>. For the poster, try <code>utm_source=venue-poster&amp;utm_medium=qr</code>.</p>
         <p>Add the tags to the full registration URL, then shorten it. For more examples, see the <Link href="/blogs/utm-parameters-guide">UTM guide</Link>.</p>
+      </section>
+      <section aria-labelledby="poster-walkthrough">
+        <h2 id="poster-walkthrough">Build and proof one poster link</h2>
+        <p>Start with a tagged destination like this example. Replace the domain with the actual public registration page before shortening:</p>
+        <p><code className="break-all">https://events.example.com/register?utm_campaign=maker-fair&amp;utm_source=venue-poster&amp;utm_medium=qr</code></p>
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>Paste the full destination into the <Link href="/">TinyUR shortener</Link>. If you use a verified branded domain, select it and give the poster a recognizable alias such as <code>reg-poster</code>.</li>
+          <li>Open the resulting short link on a phone. Confirm the registration page opens without requiring the organizer’s login and the destination keeps its campaign tags.</li>
+          <li>Record the short link next to the print artwork filename. When you proof the QR, check that it scans to that exact short link.</li>
+        </ol>
+        <ShortenerWalkthrough />
       </section>
       <section aria-labelledby="print-test">
         <h2 id="print-test">Scan the final proof before you print</h2>
