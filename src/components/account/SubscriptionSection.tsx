@@ -170,8 +170,8 @@ export default function SubscriptionSection() {
 
         <p className="mt-6 text-xs text-neutral-500">
           Free links keep working after they drop off your recent links list.
-          Pro and Bulk &amp; API include the same core link tools. Need a specific
-          link or API volume?{" "}
+          Bulk &amp; API adds API key creation and detailed click breakdowns to Pro’s branded link tools.
+          Need a specific link or API volume?{" "}
           <Link prefetch={false} href="/contact" className="text-[#2c5ff6] hover:underline">
             Ask us before you buy
           </Link>
