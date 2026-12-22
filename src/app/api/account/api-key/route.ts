@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hasAdvancedAccess } from "@/lib/subscriptions";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { generateRawApiKey, hashApiKey, maskApiKey } from "@/lib/apiKeys";
@@ -28,6 +29,13 @@ export async function POST() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
+  }
+
+  if (!(await hasAdvancedAccess(user.id))) {
+    return NextResponse.json(
+      { error: "Creating or regenerating an API key requires Bulk & API or Enterprise." },
+      { status: 403 }
+    );
   }
 
   const rawKey = generateRawApiKey();

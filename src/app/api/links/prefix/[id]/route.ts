@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
+import { isReservedLinkSegment } from "@/lib/reservedLinkSegments";
 import {
   ALIAS_RE,
   formatPrefixedUrl,
@@ -70,6 +71,14 @@ export async function PATCH(
     } else {
       nextAlias = null;
     }
+  }
+
+  if (
+    nextPrefix === null &&
+    (existing.prefix !== null || nextAlias !== existing.customAlias) &&
+    isReservedLinkSegment(nextAlias || existing.shortCode)
+  ) {
+    return NextResponse.json({ error: "This alias is reserved" }, { status: 400 });
   }
 
   if (nextAlias && (typeof body?.prefix === "string" || body?.customAlias !== undefined)) {

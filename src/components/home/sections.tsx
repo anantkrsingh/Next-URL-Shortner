@@ -6,7 +6,7 @@ import { Card, CardDescription, CardTitle, SectionCard } from "@/components/ui/c
 const faqs = [
   {
     q: "Is TinyUR free to use?",
-    a: "Yes. TinyUR is free to use for personal, educational, and business sharing. You can shorten unlimited links from the homepage without creating an account. The service is supported in part by advertising, which helps keep core features free.",
+    a: "Yes. TinyUR is free to use for personal, educational, and business sharing. You can shorten unlimited links from the homepage without creating an account.",
   },
   {
     q: "How do I create a custom short link?",
@@ -99,8 +99,8 @@ export default function HomeSections() {
             />
             <Feature
               icon={FiActivity}
-              title="99.99% Uptime Guarantee"
-              body="Your short links stay live and redirect reliably, backed by a 99.99% uptime guarantee on paid plans."
+              title="Editable destinations on Pro"
+              body="Change where your short link points without replacing the link or reprinting its QR code."
             />
           </div>
         </div>
@@ -153,6 +153,12 @@ export default function HomeSections() {
               alias, check click counts, and preview a destination with Unshorten
               before you open it. Developers can call the public API to create
               short links from their own products.
+            </p>
+            <p>
+              Need a QR code for a flyer? Use the{" "}
+              <Link href="/text-to-qr" className="font-semibold text-blue-700 underline underline-offset-4">free text and URL QR code generator</Link>{" "}
+              to make a downloadable PNG. For an event, see how to{" "}
+              <Link href="/blogs/branded-links-for-event-registration" className="font-semibold text-blue-700 underline underline-offset-4">track registration links by channel</Link>.
             </p>
             <p>
               Common uses include WhatsApp broadcasts, Instagram bios (one clean
@@ -226,14 +232,14 @@ export default function HomeSections() {
       <SectionCard className="mt-12 w-[calc(100%_-_2rem)] max-w-6xl text-center sm:w-[calc(100%_-_5rem)]">
         <h2 className="mb-4 text-3xl font-bold text-white md:text-5xl">Ready to share smarter links?</h2>
         <p className="mx-auto mb-8 max-w-xl text-white/65">
-          Create a free account for branded domains, link history, and detailed click analytics.
+          Start with free short links on tinyur.in. Upgrade to share links on your own domain.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button asChild>
-            <Link prefetch={false} href="/signup">Get started</Link>
+            <Link prefetch={false} href="/signup">Get started free</Link>
           </Button>
           <Button asChild variant="secondary">
-            <Link prefetch={false} href="/pricing">Learn more</Link>
+            <Link prefetch={false} href="/pricing">Plans for branded links</Link>
           </Button>
         </div>
       </SectionCard>

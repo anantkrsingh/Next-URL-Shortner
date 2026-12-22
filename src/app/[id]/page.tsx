@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import { redirectTarget } from "@/lib/analytics";
+import { findPublicShortLink } from "@/lib/publicShortLinks";
+import { registerRedirectClick } from "@/lib/registerRedirectClick";
 import { isLinkDisabled } from "@/lib/campaigns";
 import DisabledLink from "@/components/DisabledLink";
 import { headers } from "next/headers";
@@ -7,41 +7,14 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const urlData = await prisma.url.findFirst({
-    where: { OR: [{ shortCode: id }, { customAlias: id }] },
-    select: { id: true },
-  });
+  const urlData = await findPublicShortLink(id);
 
-  if (!urlData) {
-    notFound();
-  }
-
-  return { robots: { index: false, follow: false } };
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-
-  const urlData = await prisma.url.findFirst({
-    where: { OR: [{ shortCode: id }, { customAlias: id }] },
-    include: { campaign: true },
-  });
-
-  if (!urlData) {
-    notFound();
-  }
+  if (!urlData) notFound();
   if (isLinkDisabled(urlData)) return <DisabledLink />;
 
-  redirect(await redirectTarget(urlData, await headers()));
+  redirect(await registerRedirectClick(urlData, await headers()));
 }

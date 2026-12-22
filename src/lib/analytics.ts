@@ -94,12 +94,19 @@ export function hashClientIp(headers: Headers): string | null {
   return createHash("sha256").update(ip).digest("hex").slice(0, 16);
 }
 
-export async function redirectTarget(url: Url & { campaign: Campaign | null }, headers: Headers) {
+export type RedirectableUrl = Pick<
+  Url,
+  "id" | "originalUrl" | "userId" | "prefix" | "channel" | "partner" | "placement"
+> & { campaign: Campaign | null };
+
+/**
+ * Works out where to send a visitor (campaign links get UTM tags and, when conversion tracking
+ * is on, an attribution ID) and records the detailed click event for paid owners. The caller is
+ * responsible for the click counter (see registerRedirectClick).
+ */
+export async function redirectTarget(url: RedirectableUrl, headers: Headers) {
   const campaign = url.campaign?.userId === url.userId ? url.campaign : null;
   const target = campaign ? destination(url.originalUrl, campaign.name, url) : url.originalUrl;
-  const counter = prisma.url.update({
-    where: { id: url.id }, data: { clicks: { increment: 1 } },
-  }).catch(() => console.error("Could not increment link counter"));
 
   async function record() {
     if (!url.userId || !(await hasPremium(url.userId))) return target;
@@ -136,12 +143,12 @@ export async function redirectTarget(url: Url & { campaign: Campaign | null }, h
     return target;
   });
   if (!campaign) {
-    after(async () => { await Promise.all([counter, pending]); });
+    // Plain links: a tracking failure or delay must not hold up the redirect.
+    after(async () => { await pending; });
     return target;
   }
-  // Never issue an ID that the receiver cannot look up.
-  const [, result] = await Promise.all([counter, pending]);
-  return result;
+  // Never issue an attribution ID that the receiver cannot look up.
+  return pending;
 }
 
 export function resolveDateRange(

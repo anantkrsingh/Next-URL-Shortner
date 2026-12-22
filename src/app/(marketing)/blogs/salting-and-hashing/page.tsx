@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function SaltingAndHashingPage() {
   return (
-    <article className="prose prose-invert max-w-3xl mx-auto px-4 py-10">
+    <article className="blog-article">
       {/* Breadcrumbs for UX + SEO */}
       <nav aria-label="Breadcrumb" className="text-sm mb-4">
         <ol className="flex items-center gap-2 opacity-80">
@@ -162,7 +162,7 @@ export default function SaltingAndHashingPage() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Example</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <p>Input: &quot;password123&quot;</p>
           <p>SHA-256: &quot;ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f&quot;</p>
           <p className="mt-2">Input: &quot;password124&quot;</p>
@@ -189,7 +189,7 @@ export default function SaltingAndHashingPage() {
         </ol>
 
         <h3 className="text-xl font-semibold mt-6">Example scenario</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <p>Database stores: &quot;ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f&quot;</p>
           <p className="mt-2">Rainbow table lookup:</p>
           <p>ef92b778... → &quot;password123&quot; ✓</p>
@@ -217,7 +217,7 @@ export default function SaltingAndHashingPage() {
         </ol>
 
         <h3 className="text-xl font-semibold mt-6">Example with salt</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <p>User 1:</p>
           <p>Password: &quot;password123&quot;</p>
           <p>Salt: &quot;a4f8d2e1c9b7&quot;</p>
@@ -296,7 +296,7 @@ export default function SaltingAndHashingPage() {
           <li>Mature libraries in all major languages</li>
           <li>Industry-proven over decades</li>
         </ul>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <p>bcrypt output example:</p>
           <p className="break-all">$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyYqJxN2.aSe</p>
           <p className="mt-2 text-xs opacity-70">$2b$ = algorithm | $12$ = cost | salt + hash</p>
@@ -312,7 +312,7 @@ export default function SaltingAndHashingPage() {
           <li>Parallelism: configurable threads</li>
           <li>Use Argon2id for best security</li>
         </ul>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm">
           <p>Argon2id output example:</p>
           <p className="break-all text-xs">$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG</p>
         </div>
@@ -352,7 +352,7 @@ export default function SaltingAndHashingPage() {
         </ol>
 
         <h3 className="text-xl font-semibold mt-6">Code example (Node.js + bcrypt)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`const bcrypt = require('bcrypt');
 
 // Registration

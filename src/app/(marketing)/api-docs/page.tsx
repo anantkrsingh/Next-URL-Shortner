@@ -1,67 +1,17 @@
 import ApiDocsClient, { type Endpoint } from "@/components/api-docs-client";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "API Docs | TinyUR",
-  description:
-    "Complete guide to the TinyUR URL shortener platform API, Free URL Shortener API, Unlimited API Calls",
+const title = "URL Shortener API Documentation | TinyUR";
+const description =
+  "Learn how to shorten URLs, set custom aliases, and check link clicks with the TinyUR REST API. Includes request examples and API key setup.";
 
-  keywords: [
-    "Free URL Shortener API",
-    "URL Shortener",
-    "Free URL Shortener",
-    "API Documentation",
-    "Unlimited API Calls",
-    "Free URL Sortner API",
-    "Simple URL Shortener API",
-    "Simple URL Shortener API",
-    "Implement URL Shortener API",
-    "Implement URL Shortener API in your project",
-  ],
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/api-docs" },
   icons: "/api.png",
-  robots: {
-    index: true,
-    follow: true,
-    nocache: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      noimageindex: false,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  metadataBase: new URL("https://tinyur.in"),
-  openGraph: {
-    images: {
-      url: "https://tinyur.in/api.png",
-      height: 64,
-      width: 64,
-      alt: "API Documentation - TinyUR URL Shortener",
-    },
-    title: "API Documentation - TinyUR URL Shortener",
-    description:
-      "Complete guide to the TinyUR URL Shortener API, Free URL Sortner API, Unlimited API Calls",
-    url: "https://tinyur.in/api-docs",
-    type: "website",
-    siteName: "TinyUR URL Shortener",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "API Documentation - TinyUR URL Shortener",
-    description: "Complete guide to the TinyUR URL Shortener API with unlimited API calls.",
-    images: [
-      {
-        url: "https://tinyur.in/api.png",
-        width: 64,
-        height: 64,
-      },
-    ],
-    site: "@tinyur",
-    creator: "@tinyur",
-  },
+  openGraph: { title, description, url: "/api-docs", type: "website", siteName: "TinyUR" },
+  twitter: { card: "summary", title, description },
 };
 
 const endpoints: Endpoint[] = [
@@ -69,12 +19,13 @@ const endpoints: Endpoint[] = [
     title: "Shorten URL",
     method: "POST",
     endpoint: "/api/shorten",
+    successStatus: 201,
     requestExample: {
       url: "https://example.com/very-long-url",
       customAlias: "my-custom-alias",
     },
     description:
-      "Create a short URL from a long URL with optional custom alias. Pass a personal API key (Account → API in your dashboard) as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
+      "Create a short URL with an optional custom alias. Without an alias, each request creates a fresh short link, even for the same destination. Bulk & API and Enterprise subscribers can create a personal API key under Account → API. Pass your key as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
     parameters: [
       {
         name: "Authorization",
@@ -95,7 +46,7 @@ const endpoints: Endpoint[] = [
         type: "string",
         required: false,
         description:
-          "Custom alias for the short URL (3-50 characters, letters, numbers, hyphens, and underscores only)",
+          "Custom alias for the short URL (3-50 characters: letters, numbers, hyphens, or underscores). Site routes and other reserved aliases are unavailable.",
         example: "my-custom-alias",
       },
     ],

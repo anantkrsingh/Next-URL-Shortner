@@ -92,6 +92,9 @@ export default function Navbar() {
                   }`}
                 >
                   <div className="w-48 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-1 shadow-lg">
+                    <Link prefetch={false} href="/text-to-qr" className="block rounded-xl px-4 py-2.5 text-sm text-neutral-900 hover:bg-neutral-100 transition-colors">
+                      Text to QR
+                    </Link>
                     <Link prefetch={false} href="/blogs" className="block rounded-xl px-4 py-2.5 text-sm text-neutral-900 hover:bg-neutral-100 transition-colors">
                       Blogs
                     </Link>
@@ -130,8 +133,8 @@ export default function Navbar() {
       </nav>
 
       {/* Full-Screen Mobile Menu */}
-      <div className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-sm transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
-        <div className={`flex flex-col items-center justify-center h-full gap-8 transition-all duration-700 ${isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+      <div className={`fixed inset-0 z-40 overflow-y-auto bg-white/95 backdrop-blur-sm transition-all duration-500 ease-in-out ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+        <div className={`flex flex-col items-center justify-center min-h-full gap-5 px-4 pt-24 pb-10 sm:gap-8 transition-all duration-700 ${isMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
           {!user && (
             <Link prefetch={false}
               href="/pricing"
@@ -169,6 +172,14 @@ export default function Navbar() {
             </button>
             
             <div className={`flex flex-col items-center gap-4 overflow-hidden transition-all duration-300 ${isMobileResourcesOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+              <Link prefetch={false}
+                href="/text-to-qr"
+                onClick={closeMenu}
+                tabIndex={isMobileResourcesOpen ? 0 : -1}
+                className="text-neutral-900 text-3xl font-semibold hover:text-[#2c5ff6] transition-colors"
+              >
+                Text to QR
+              </Link>
               <Link prefetch={false}
                 href="/blogs"
                 onClick={closeMenu}

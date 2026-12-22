@@ -1,88 +1,42 @@
+import Link from "next/link";
 import Short from "@/components/short";
 import { Metadata } from "next";
 import HomeSections from "@/components/home/sections";
 import RecentLinksSection from "@/components/RecentLinksSection";
 import HeroDoodles from "@/components/home/HeroDoodles";
-export const metadata: Metadata = {
-  title: "Tinyur | Free URL Shortener — Create Short Links Instantly",
-  description:
-    "Tinyur is a free URL shortener. Create short links, custom aliases, and track clicks. Share cleaner URLs on WhatsApp, Instagram, email, and more.",
-  keywords: [
-    "cut link",
-    "generate link",
-    "URL Shortener",
-    "url tool",
-    "Tinyur url shortener",
-    "Free URL Shortener",
-    "Tinyur",
-    "Link Shortener",
-    "Short Links",
-    "Custom URL Shortener",
-    "Privacy Friendly URL Shortener",
-    "Fast URL Shortener",
-    "Simple URL Shortener",
-    "Best Free Link Shortener",
-    "Tiny URL alternative",
-    "Shorten links online",
-    "Branded short links",
-  ],
-  authors: [{ name: "Tinyur Team", url: "https://tinyur.in" }],
+const title = "Free URL Shortener | TinyUR";
+const description =
+  "Shorten long URLs for free with TinyUR. Create custom short links, track clicks, and download QR codes for campaigns, events, and everyday sharing.";
+const shareImage = {
+  url: "/share/url-shortener.jpg",
+  width: 1200,
+  height: 630,
+  alt: "TinyUR’s URL shortener with an example link entered in the form",
+};
 
-  applicationName: "Tinyur",
-  referrer: "origin-when-cross-origin",
-  publisher: "Tinyur",
-  alternates: {
-    canonical: "https://tinyur.in",
-    languages: {
-      "en-US": "https://tinyur.in",
-    },
-  },
-  icons: "/icon.png",
-  robots: {
-    index: true,
-    follow: true,
-    nocache: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      noimageindex: false,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  metadataBase: new URL("https://tinyur.in"),
+export const metadata: Metadata = {
+  title,
+  description,
+  keywords: [
+    "free URL shortener",
+    "link shortener",
+    "shorten URL",
+    "custom short links",
+    "short link click tracking",
+    "short link QR code",
+    "TinyUR",
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
-    images: {
-      url: "https://tinyur.in/icon.png",
-      height: 64,
-      width: 64,
-      alt: "Tinyur - Free URL Shortener",
-    },
-    title: "Tinyur | Free URL Shortener",
-    description:
-      "Shorten URLs quickly with Tinyur. Free custom aliases, click analytics, and a developer API for personal, social, or business use.",
-    url: "https://tinyur.in",
+    title,
+    description,
+    url: "/",
     type: "website",
-    siteName: "Tinyur",
+    siteName: "TinyUR",
     locale: "en_US",
+    images: [shareImage],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tinyur | Free URL Shortener",
-    description:
-      "Shorten your links for free with Tinyur. Simple, fast, and reliable link shortener with custom aliases and click analytics.",
-    images: [
-      {
-        url: "https://tinyur.in/icon.png",
-        width: 64,
-        height: 64,
-        alt: "Tinyur Logo",
-      },
-    ],
-    site: "@tinyur",
-    creator: "@tinyur",
-  },
+  twitter: { card: "summary_large_image", title, description, images: [shareImage] },
 };
 
 export default function Home() {
@@ -92,6 +46,11 @@ export default function Home() {
         <HeroDoodles />
         <div className="relative z-10 w-full max-w-3xl">
           <Short />
+          <p className="mt-3 text-center text-sm text-neutral-600">
+            <Link prefetch={false} href="/contact/report" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">
+              Report a link
+            </Link>
+          </p>
           <RecentLinksSection />
         </div>
       </div>

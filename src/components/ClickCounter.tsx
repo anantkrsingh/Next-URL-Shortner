@@ -4,38 +4,14 @@ import { useState } from "react";
 import { PendingAction } from "@/components/ui/progress-indicator";
 import { useClickCount } from "@/hooks/useClickCount";
 
-function extractShortCode(input: string): string {
-  const trimmed = input.trim();
-  
-  // If it's a URL, extract the short code from the path
-  try {
-    const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
-    const pathParts = url.pathname.split('/').filter(part => part.length > 0);
-    
-    // Get the last non-empty part of the path
-    if (pathParts.length > 0) {
-      return pathParts[pathParts.length - 1];
-    }
-  } catch {
-    // If URL parsing fails, check if it's a path starting with /
-    if (trimmed.startsWith('/')) {
-      const pathParts = trimmed.split('/').filter(part => part.length > 0);
-      if (pathParts.length > 0) {
-        return pathParts[pathParts.length - 1];
-      }
-    }
-  }
-  
-  // If it's not a URL, assume it's already a short code
-  return trimmed;
-}
+import { parseShortLinkInput } from "@/lib/shortLinkInput";
 
 export default function ClickCounter() {
   const [input, setInput] = useState("");
   const [validationError, setValidationError] = useState("");
   const clickCountMutation = useClickCount();
 
-  const clickData = clickCountMutation.data ?? null;
+  const clickData = validationError ? null : (clickCountMutation.data ?? null);
   const loading = clickCountMutation.isPending;
   const error =
     validationError ||
@@ -45,12 +21,13 @@ export default function ClickCounter() {
     e.preventDefault();
     setValidationError("");
 
-    const shortCode = extractShortCode(input);
-    if (!shortCode) {
-      setValidationError("Please enter a valid short code or URL");
+    const lookup = parseShortLinkInput(input);
+    if ("error" in lookup) {
+      clickCountMutation.reset();
+      setValidationError(lookup.error);
       return;
     }
-    clickCountMutation.mutate(shortCode);
+    clickCountMutation.mutate(lookup);
   };
 
   return (
@@ -69,7 +46,7 @@ export default function ClickCounter() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Enter short code or URL (e.g., abc123)"
+              placeholder="Enter a TinyUR link or code"
               aria-label="Short code or URL"
               required
               className="light-input min-w-0 flex-1 min-h-[56px] h-[56px] px-4"
@@ -130,15 +107,14 @@ export default function ClickCounter() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+          <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
             {error}
           </div>
         )}
       </div>
       <p className="mt-6 text-center text-neutral-600 text-sm max-w-xl mx-auto">
-        Enter a short code or full URL to check how many times the shortened link has been clicked.
+        Enter a TinyUR link or its short code. Select Check again to refresh the count after opening the link.
       </p>
     </div>
   );
 }
-

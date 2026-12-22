@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasAdvancedAccess } from "@/lib/subscriptions";
 import { prisma } from "@/lib/prisma";
 import { requirePremiumUser } from "@/lib/premiumAuth";
 import {
@@ -13,6 +14,7 @@ export async function GET(
 ) {
   const auth = await requirePremiumUser(request);
   if ("error" in auth) return auth.error;
+  const showBreakdowns = await hasAdvancedAccess(auth.user.id);
 
   const { id } = await params;
   const { searchParams } = request.nextUrl;
@@ -56,11 +58,11 @@ export async function GET(
       createdAt: { gte: range.since, lte: range.until },
     },
     select: {
-      country: true,
-      deviceType: true,
-      os: true,
-      browser: true,
-      referrer: true,
+      country: showBreakdowns,
+      deviceType: showBreakdowns,
+      os: showBreakdowns,
+      browser: showBreakdowns,
+      referrer: showBreakdowns,
       createdAt: true,
     },
     orderBy: { createdAt: "asc" },
@@ -79,10 +81,10 @@ export async function GET(
     },
     periodClicks: events.length,
     timeline: buildDailyTimeline(events),
-    countries: countBy(events.map((e) => e.country)),
-    devices: countBy(events.map((e) => e.deviceType)),
-    os: countBy(events.map((e) => e.os)),
-    browsers: countBy(events.map((e) => e.browser)),
-    referrers: countBy(events.map((e) => e.referrer ?? "direct")),
+    countries: showBreakdowns ? countBy(events.map((e) => e.country)) : [],
+    devices: showBreakdowns ? countBy(events.map((e) => e.deviceType)) : [],
+    os: showBreakdowns ? countBy(events.map((e) => e.os)) : [],
+    browsers: showBreakdowns ? countBy(events.map((e) => e.browser)) : [],
+    referrers: showBreakdowns ? countBy(events.map((e) => e.referrer ?? "direct")) : [],
   });
 }

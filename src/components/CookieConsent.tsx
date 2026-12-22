@@ -51,8 +51,8 @@ export default function CookieConsent() {
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className="text-sm leading-relaxed text-white/80">
-          We use cookies and similar technologies, including Google AdSense, to
-          operate this site, measure usage, and show relevant ads. See our{" "}
+          TinyUR uses cookies and local storage to run the service and remember
+          preferences. Learn more in our{" "}
           <Link prefetch={false} href="/privacy-policy" className="font-semibold text-blue-300 hover:underline">
             Privacy Policy
           </Link>{" "}
@@ -67,7 +67,7 @@ export default function CookieConsent() {
           onClick={accept}
           className="glass-btn shrink-0 px-5 py-2.5 text-sm font-semibold"
         >
-          Accept
+          Got it
         </button>
       </div>
     </div>

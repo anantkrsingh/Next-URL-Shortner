@@ -16,7 +16,7 @@ export default function CookiePolicyPage() {
         </Link>
 
         <h1 className="mb-4 text-4xl font-bold text-gray-900">Cookie Policy</h1>
-        <p className="mb-8 text-gray-600">Last updated: August 18, 2026</p>
+        <p className="mb-8 text-gray-600">Last updated: December 14, 2026</p>
 
         <div className="space-y-8 text-gray-700 leading-relaxed">
           <section>
@@ -35,7 +35,7 @@ export default function CookiePolicyPage() {
             <ul className="ml-4 list-inside list-disc space-y-2">
               <li>
                 <strong>Essential:</strong> needed for security, load balancing, and
-                remembering that you accepted this notice.
+                remembering that you dismissed this notice.
               </li>
               <li>
                 <strong>Analytics:</strong> help us understand which pages are used
@@ -52,10 +52,11 @@ export default function CookiePolicyPage() {
           <section>
             <h2 className="mb-4 text-2xl font-bold text-gray-900">3. Google AdSense</h2>
             <p className="mb-4">
-              Third-party vendors, including Google, use cookies to serve ads based
-              on a user&apos;s prior visits to this website or other websites. Google&apos;s
-              use of advertising cookies enables it and its partners to serve ads
-              based on your visit to this site and/or other sites on the Internet.
+              If Google AdSense is enabled, third-party vendors including Google may
+              use cookies to show and measure ads, including ads based on previous visits
+              to this site or other sites. Dismissing the TinyUR cookie notice is not
+              consent for personalized ads. Advertising choices, when applicable, are
+              provided separately.
             </p>
             <p>
               You may opt out of personalized advertising by visiting{" "}

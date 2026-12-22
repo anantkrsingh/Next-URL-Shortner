@@ -1,31 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from '@/lib/prisma'
-import { getCurrentUser } from '@/lib/auth'
+import { findPublicShortLink } from "@/lib/publicShortLinks";
+import { getCurrentUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ shortCode: string }> }
+  { params }: { params: Promise<{ shortCode: string }> },
 ) {
   try {
-    const { shortCode } = await params
+    const { shortCode } = await params;
+    const prefix = request.nextUrl.searchParams.get("prefix") || undefined;
+    const url = await findPublicShortLink(shortCode, prefix);
 
-    const url = await prisma.url.findUnique({
-      where: { shortCode },
-      select: {
-        clicks: true,
-        userId: true,
-        campaignId: true,
-        originalUrl: true,
-        shortCode: true,
-        createdAt: true,
-      }
-    })
-
+    // Campaign link counts are private to the link owner.
     if (!url || (url.campaignId && (!url.userId || (await getCurrentUser())?.id !== url.userId))) {
-      return NextResponse.json(
-        { error: 'Short URL not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: "TinyUR link not found." }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -33,14 +23,9 @@ export async function GET(
       clicks: url.clicks,
       originalUrl: url.originalUrl,
       createdAt: url.createdAt,
-    })
-
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error('Error fetching click count:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error("Error looking up short link", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
-

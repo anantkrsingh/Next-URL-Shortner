@@ -112,7 +112,7 @@ export default function SubscriptionSection() {
               >
                 {plan.highlighted && (
                   <span className="absolute -top-3 left-6 rounded-full bg-[#2c5ff6] px-3 py-1 text-xs font-bold text-neutral-900">
-                    Most popular
+                    Branded links
                   </span>
                 )}
 
@@ -174,8 +174,13 @@ export default function SubscriptionSection() {
         </div>
 
         <p className="mt-6 text-xs text-neutral-500">
-          Feature lists are modeled on TinyURL&apos;s publicly listed plans,
-          priced in INR. Checkout runs through Dodo Payments.
+          Free links keep working after they drop off your recent links list.
+          Bulk &amp; API adds API key creation and detailed click breakdowns to Pro’s branded link tools.
+          Need a specific link or API volume?{" "}
+          <Link prefetch={false} href="/contact" className="text-[#2c5ff6] hover:underline">
+            Ask us before you buy
+          </Link>
+          . Plans are billed in INR.
         </p>
       </section>
 

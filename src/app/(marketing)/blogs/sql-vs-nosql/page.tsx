@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function SQLvsNoSQLPage() {
   return (
-    <article className="prose prose-invert max-w-3xl mx-auto px-4 py-10">
+    <article className="blog-article">
       {/* Breadcrumbs for UX + SEO */}
       <nav aria-label="Breadcrumb" className="text-sm mb-4">
         <ol className="flex items-center gap-2 opacity-80">
@@ -168,7 +168,7 @@ export default function SQLvsNoSQLPage() {
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Example schema</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`-- Users table
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
@@ -232,7 +232,7 @@ CREATE TABLE orders (
         </ul>
 
         <h3 className="text-xl font-semibold mt-6">Document database example (MongoDB)</h3>
-        <div className="mt-3 p-4 bg-gray-900 rounded-md font-mono text-sm overflow-x-auto">
+        <div className="mt-3 p-4 bg-slate-100 rounded-md font-mono text-sm overflow-x-auto">
           <pre>{`// User document
 {
   "_id": "507f1f77bcf86cd799439011",
@@ -274,49 +274,49 @@ CREATE TABLE orders (
       <section id="comparison" className="mt-8">
         <h2 className="text-2xl font-semibold">Key differences</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="min-w-full border-collapse border border-gray-600 text-sm">
+          <table className="min-w-full border-collapse border border-slate-300 text-sm">
             <thead>
-              <tr className="bg-gray-800">
-                <th className="border border-gray-600 px-4 py-2 text-left">Aspect</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">SQL</th>
-                <th className="border border-gray-600 px-4 py-2 text-left">NoSQL</th>
+              <tr className="bg-slate-200">
+                <th className="border border-slate-300 px-4 py-2 text-left">Aspect</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">SQL</th>
+                <th className="border border-slate-300 px-4 py-2 text-left">NoSQL</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Data model</td>
-                <td className="border border-gray-600 px-4 py-2">Tables with rows/columns</td>
-                <td className="border border-gray-600 px-4 py-2">Documents, key-value, graphs, etc.</td>
+                <td className="border border-slate-300 px-4 py-2">Data model</td>
+                <td className="border border-slate-300 px-4 py-2">Tables with rows/columns</td>
+                <td className="border border-slate-300 px-4 py-2">Documents, key-value, graphs, etc.</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Schema</td>
-                <td className="border border-gray-600 px-4 py-2">Fixed, predefined</td>
-                <td className="border border-gray-600 px-4 py-2">Flexible, dynamic</td>
+                <td className="border border-slate-300 px-4 py-2">Schema</td>
+                <td className="border border-slate-300 px-4 py-2">Fixed, predefined</td>
+                <td className="border border-slate-300 px-4 py-2">Flexible, dynamic</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Consistency</td>
-                <td className="border border-gray-600 px-4 py-2">ACID (strong)</td>
-                <td className="border border-gray-600 px-4 py-2">BASE (eventual)</td>
+                <td className="border border-slate-300 px-4 py-2">Consistency</td>
+                <td className="border border-slate-300 px-4 py-2">ACID (strong)</td>
+                <td className="border border-slate-300 px-4 py-2">BASE (eventual)</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Scalability</td>
-                <td className="border border-gray-600 px-4 py-2">Vertical (harder horizontal)</td>
-                <td className="border border-gray-600 px-4 py-2">Horizontal (distributed)</td>
+                <td className="border border-slate-300 px-4 py-2">Scalability</td>
+                <td className="border border-slate-300 px-4 py-2">Vertical (harder horizontal)</td>
+                <td className="border border-slate-300 px-4 py-2">Horizontal (distributed)</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Queries</td>
-                <td className="border border-gray-600 px-4 py-2">Complex SQL (JOINs, subqueries)</td>
-                <td className="border border-gray-600 px-4 py-2">Simple lookups, limited JOINs</td>
+                <td className="border border-slate-300 px-4 py-2">Queries</td>
+                <td className="border border-slate-300 px-4 py-2">Complex SQL (JOINs, subqueries)</td>
+                <td className="border border-slate-300 px-4 py-2">Simple lookups, limited JOINs</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Relationships</td>
-                <td className="border border-gray-600 px-4 py-2">Foreign keys, normalized</td>
-                <td className="border border-gray-600 px-4 py-2">Embedded or duplicated data</td>
+                <td className="border border-slate-300 px-4 py-2">Relationships</td>
+                <td className="border border-slate-300 px-4 py-2">Foreign keys, normalized</td>
+                <td className="border border-slate-300 px-4 py-2">Embedded or duplicated data</td>
               </tr>
               <tr>
-                <td className="border border-gray-600 px-4 py-2">Use case</td>
-                <td className="border border-gray-600 px-4 py-2">Structured, relational data</td>
-                <td className="border border-gray-600 px-4 py-2">Unstructured, high-scale, flexible</td>
+                <td className="border border-slate-300 px-4 py-2">Use case</td>
+                <td className="border border-slate-300 px-4 py-2">Structured, relational data</td>
+                <td className="border border-slate-300 px-4 py-2">Unstructured, high-scale, flexible</td>
               </tr>
             </tbody>
           </table>

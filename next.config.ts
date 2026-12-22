@@ -1,23 +1,12 @@
 import type { NextConfig } from "next";
 
-const movedBlogSlugs = [
-  "how-url-shortners-work",
-  "branded-links-guide",
-  "url-shortening-best-practices",
-  "white-hat-seo",
-  "black-hat-seo",
-  "white-hat-seo-vs-black-hat-seo",
-  "react-vs-nextjs",
-  "sql-vs-nosql",
-  "symmetric-vs-asymmetric-encryption",
-  "salting-and-hashing",
-];
+import { MOVED_BLOG_SLUGS } from "./src/lib/reservedLinkSegments";
 
 const nextConfig: NextConfig = {
   /* config options here */
   async redirects() {
     return [
-      ...movedBlogSlugs.map((slug) => ({
+      ...MOVED_BLOG_SLUGS.map((slug) => ({
         source: `/${slug}`,
         destination: `/blogs/${slug}`,
         permanent: true,
