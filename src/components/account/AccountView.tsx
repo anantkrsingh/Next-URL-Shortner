@@ -7,6 +7,8 @@ import Link from "next/link";
 import { notFound, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import {
   FiActivity,
+  FiTarget,
+  FiShare2,
   FiBarChart2,
   FiChevronRight,
   FiCode,
@@ -26,7 +28,6 @@ import { useCurrentUser, useLogout } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
-import ProfileCard from "./ProfileCard";
 import ProfileSection from "./ProfileSection";
 import SecuritySection from "./SecuritySection";
 import UsageSection from "./UsageSection";
@@ -35,6 +36,7 @@ import ApiKeySection from "./ApiKeySection";
 import SubscriptionSection from "./SubscriptionSection";
 import InvoicesSection from "./InvoicesSection";
 import AnalyticsSection from "./AnalyticsSection";
+import CampaignsSection from "./CampaignsSection";
 
 export type AccountUser = {
   id: string;
@@ -51,6 +53,8 @@ type SectionId =
   | "api"
   | "domains"
   | "analytics"
+  | "campaigns"
+  | "shared"
   | "sms"
   | "subscription"
   | "invoices";
@@ -73,6 +77,8 @@ const NAV_GROUPS: {
     label: "Links",
     items: [
       { id: "analytics", label: "Analytics", icon: FiActivity },
+      { id: "campaigns", label: "Campaigns", icon: FiTarget },
+      { id: "shared", label: "Shared with me", icon: FiShare2 },
     ],
   },
   {
@@ -238,37 +244,33 @@ export default function AccountView({
               <FiHome className="h-[18px] w-[18px] shrink-0" />
               <span className={cn("whitespace-nowrap", whenExpanded)}>Back to site</span>
             </Link>
-            <div className="relative">
-              <div className={cn("w-[231px]", whenExpanded)}>
-                <ProfileCard
-                  name={displayName}
-                  email={serverUser.email}
-                  logoutPending={logoutMutation.isPending}
-                  onLogout={logout}
-                  onAccount={() => setMobileOpen(false)}
-                />
-              </div>
-              <div className={cn(
-                "absolute inset-y-0 left-[5px] hidden flex-col items-center justify-center gap-3 transition-[opacity,visibility] duration-200 motion-reduce:transition-none lg:flex",
-                collapsed ? "visible opacity-100" : "invisible opacity-0"
-              )}>
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2c5ff6] text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-                  title={`${displayName} · ${serverUser.email}`}
-                >
+            <div className={cn("flex items-center gap-1", collapsed && "lg:flex-col")}>
+              <Link
+                href="/account/profile"
+                prefetch={false}
+                onClick={() => setMobileOpen(false)}
+                title={`${displayName} · ${serverUser.email}`}
+                aria-label={`View profile for ${displayName}, ${serverUser.email}`}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 py-2 hover:bg-neutral-100 focus-visible:outline-[#2c5ff6]"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2c5ff6]/10 text-sm font-bold text-[#1f4cdb]">
                   {initial}
                 </span>
-                <button
-                  type="button"
-                  onClick={logout}
-                  disabled={logoutMutation.isPending}
-                  className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
-                  aria-label="Log out"
-                  title="Log out"
-                >
-                  {logoutMutation.isPending ? <ProgressIndicator label="Logging out" /> : <FiLogOut className="h-4 w-4" />}
-                </button>
-              </div>
+                <span className={cn("min-w-0", collapsed && "lg:hidden")}>
+                  <span className="block truncate text-sm font-semibold text-neutral-900">{displayName}</span>
+                  <span className="block truncate text-xs text-neutral-600">{serverUser.email}</span>
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                disabled={logoutMutation.isPending}
+                className="shrink-0 rounded-lg p-2.5 text-neutral-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-[#2c5ff6] disabled:opacity-60"
+                aria-label="Log out"
+                title="Log out"
+              >
+                {logoutMutation.isPending ? <ProgressIndicator label="Logging out" /> : <FiLogOut className="h-4 w-4" />}
+              </button>
             </div>
           </div>
         </aside>
@@ -323,6 +325,8 @@ export function AccountSection({ section }: { section: string }) {
       return <DomainsSection />;
     case "analytics":
       return <AnalyticsSection />;
+    case "campaigns":
+      return <CampaignsSection userId={user.id} />;
   
     case "subscription":
       return <SubscriptionSection />;

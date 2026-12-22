@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { recordClickForUrl } from "@/lib/analytics";
+import { redirectTarget } from "@/lib/analytics";
+import { isLinkDisabled } from "@/lib/campaigns";
+import DisabledLink from "@/components/DisabledLink";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -33,18 +35,13 @@ export default async function Page({
 
   const urlData = await prisma.url.findFirst({
     where: { OR: [{ shortCode: id }, { customAlias: id }] },
-    select: { id: true, originalUrl: true, userId: true, prefix: true },
+    include: { campaign: true },
   });
 
   if (!urlData) {
     notFound();
   }
+  if (isLinkDisabled(urlData)) return <DisabledLink />;
 
-  const reqHeaders = await headers();
-  void prisma.url
-    .update({ where: { id: urlData.id }, data: { clicks: { increment: 1 } } })
-    .catch(() => {});
-  recordClickForUrl(urlData, reqHeaders);
-
-  redirect(urlData.originalUrl);
+  redirect(await redirectTarget(urlData, await headers()));
 }

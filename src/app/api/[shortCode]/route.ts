@@ -1,3 +1,5 @@
+import { redirectTarget } from "@/lib/analytics";
+import { isLinkDisabled } from "@/lib/campaigns";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from '@/lib/prisma'
 
@@ -9,7 +11,7 @@ export async function GET(
     const { shortCode } = await params
 
     const url = await prisma.url.findUnique({
-      where: { shortCode }
+      where: { shortCode }, include: { campaign: true }
     })
 
     if (!url) {
@@ -18,14 +20,13 @@ export async function GET(
         { status: 404 }
       )
     }
+    if (isLinkDisabled(url)) {
+      return NextResponse.json({ error: 'This link has been disabled by its owner' }, { status: 410 })
+    }
 
-    // Increment click count
-    await prisma.url.update({
-      where: { id: url.id },
-      data: { clicks: url.clicks + 1 }
+    return NextResponse.redirect(await redirectTarget(url, request.headers), {
+      headers: { "Cache-Control": "private, no-store" },
     })
-
-    return NextResponse.redirect(url.originalUrl)
 
   } catch (error) {
     console.error('Error redirecting:', error)

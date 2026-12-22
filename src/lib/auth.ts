@@ -10,6 +10,7 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  emailVerified?: boolean;
 };
 
 function getSecret() {
@@ -33,8 +34,9 @@ export async function verifyPassword(password: string, passwordHash: string) {
   return bcrypt.compare(password, passwordHash);
 }
 
-export async function createSessionToken(user: SessionUser) {
-  return new SignJWT({ email: user.email, name: user.name })
+export async function createSessionToken(user: SessionUser, emailVerified = false) {
+  return new SignJWT({ email: user.email, name: user.name, emailVerified })
+    .setJti(crypto.randomUUID())
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -48,7 +50,7 @@ export async function readSessionToken(token: string): Promise<SessionUser | nul
     if (typeof payload.sub !== "string") return null;
     if (typeof payload.email !== "string") return null;
     if (typeof payload.name !== "string") return null;
-    return { id: payload.sub, email: payload.email, name: payload.name };
+    return { id: payload.sub, email: payload.email, name: payload.name, emailVerified: payload.emailVerified === true };
   } catch {
     return null;
   }
@@ -77,7 +79,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     select: { id: true, name: true, email: true },
   });
 
-  return user;
+  return user && { ...user, emailVerified: session.email === user.email && session.emailVerified };
 }
 
 export function getAppUrl() {

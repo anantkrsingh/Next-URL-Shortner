@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/lib/auth'
 
 export async function GET(
   request: NextRequest,
@@ -12,13 +13,15 @@ export async function GET(
       where: { shortCode },
       select: {
         clicks: true,
+        userId: true,
+        campaignId: true,
         originalUrl: true,
         shortCode: true,
         createdAt: true,
       }
     })
 
-    if (!url) {
+    if (!url || (url.campaignId && (!url.userId || (await getCurrentUser())?.id !== url.userId))) {
       return NextResponse.json(
         { error: 'Short URL not found' },
         { status: 404 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { shareId, sharePath } from "@/lib/sharing";
 import {
   createSessionToken,
   getAppUrl,
@@ -25,8 +26,10 @@ type GoogleUserInfo = {
 
 export async function GET(request: NextRequest) {
   const appUrl = getAppUrl();
+  const storedState = request.cookies.get(STATE_COOKIE)?.value;
+  const share = shareId(storedState?.split(".")[1]);
   const fail = (message: string) =>
-    NextResponse.redirect(`${appUrl}/login?error=${encodeURIComponent(message)}`);
+    NextResponse.redirect(`${appUrl}/login?error=${encodeURIComponent(message)}` + (share ? "&share=" + share : ""));
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -36,7 +39,6 @@ export async function GET(request: NextRequest) {
 
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  const storedState = request.cookies.get(STATE_COOKIE)?.value;
 
   if (!code || !state || !storedState || state !== storedState) {
     return fail("Google sign-in was cancelled or could not be verified.");
@@ -66,7 +68,7 @@ export async function GET(request: NextRequest) {
     });
     const profile = (await userRes.json()) as GoogleUserInfo;
 
-    if (!userRes.ok || !profile.id || !profile.email) {
+    if (!userRes.ok || !profile.id || !profile.email || profile.verified_email !== true) {
       return fail("Could not read your Google account.");
     }
 
@@ -103,8 +105,8 @@ export async function GET(request: NextRequest) {
     }
 
     const sessionUser = { id: user.id, name: user.name, email: user.email };
-    const token = await createSessionToken(sessionUser);
-    const response = NextResponse.redirect(`${appUrl}/`);
+    const token = await createSessionToken(sessionUser, email === user.email);
+    const response = NextResponse.redirect(appUrl + (share ? sharePath(share) : "/"));
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     response.cookies.set(STATE_COOKIE, "", { path: "/", maxAge: 0 });
     return response;

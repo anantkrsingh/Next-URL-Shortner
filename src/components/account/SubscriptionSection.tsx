@@ -1,6 +1,6 @@
 "use client";
 
-import { ProgressIndicator } from "@/components/ui/progress-indicator";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -51,7 +51,12 @@ export default function SubscriptionSection() {
               Current plan
             </p>
             <h2 className="mt-1 text-2xl font-bold text-neutral-900 capitalize">
-              {subscriptionLoading ? <ProgressIndicator label="Loading subscription" /> : currentPlanId === "bulk" ? "Bulk & API" : currentPlanId}
+              {subscriptionLoading ? (
+                <>
+                  <LoadingStatus label="Loading subscription" />
+                  <Skeleton className="h-8 w-32" />
+                </>
+              ) : currentPlanId === "bulk" ? "Bulk & API" : currentPlanId}
             </h2>
             {subscription?.currentPeriodEnd && (
               <p className="mt-1 text-xs text-neutral-500">

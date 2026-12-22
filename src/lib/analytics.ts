@@ -1,4 +1,7 @@
-import { createHash } from "node:crypto";
+import { destination } from "./campaigns";
+import type { Url, Campaign } from "../../generated/prisma";
+import { createHash, randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hasPremium } from "@/lib/subscriptions";
 
@@ -91,37 +94,54 @@ export function hashClientIp(headers: Headers): string | null {
   return createHash("sha256").update(ip).digest("hex").slice(0, 16);
 }
 
-export function recordClickForUrl(
-  url: { id: string; userId?: string | null; prefix?: string | null },
-  headers: Headers
-): void {
-  if (!url.userId) return;
+export async function redirectTarget(url: Url & { campaign: Campaign | null }, headers: Headers) {
+  const campaign = url.campaign?.userId === url.userId ? url.campaign : null;
+  const target = campaign ? destination(url.originalUrl, campaign.name, url) : url.originalUrl;
+  const counter = prisma.url.update({
+    where: { id: url.id }, data: { clicks: { increment: 1 } },
+  }).catch(() => console.error("Could not increment link counter"));
 
-  const ua = parseUserAgent(headers.get("user-agent"));
-  const geo = extractGeo(headers);
-  const referrer = extractReferrerHost(headers);
-  const ipHash = hashClientIp(headers);
+  async function record() {
+    if (!url.userId || !(await hasPremium(url.userId))) return target;
+    const tracking = campaign && (campaign.registrations || campaign.enquiries)
+      && await prisma.apiKey.findUnique({ where: { userId: url.userId }, select: { id: true } });
+    const attributionId = tracking ? randomBytes(24).toString("hex") : null;
+    await prisma.clickEvent.create({
+      data: {
+        urlId: url.id,
+        userId: url.userId,
+        prefix: url.prefix,
+        ...extractGeo(headers),
+        ...parseUserAgent(headers.get("user-agent")),
+        referrer: extractReferrerHost(headers),
+        ipHash: hashClientIp(headers),
+        ...(campaign && {
+          campaignId: campaign.id,
+          channel: url.channel,
+          partner: url.partner,
+          placement: url.placement,
+          attributionId,
+          registrations: !!tracking && campaign.registrations,
+          enquiries: !!tracking && campaign.enquiries,
+        }),
+      },
+    });
+    return attributionId && campaign
+      ? destination(url.originalUrl, campaign.name, url, attributionId)
+      : target;
+  }
 
-  void hasPremium(url.userId)
-    .then((paid) => {
-      if (!paid) return;
-      return prisma.clickEvent.create({
-        data: {
-          urlId: url.id,
-          userId: url.userId,
-          prefix: url.prefix ?? null,
-          country: geo.country,
-          region: geo.region,
-          city: geo.city,
-          deviceType: ua.deviceType,
-          os: ua.os,
-          browser: ua.browser,
-          referrer,
-          ipHash,
-        },
-      });
-    })
-    .catch(() => {});
+  const pending = record().catch(() => {
+    console.error("Could not record click");
+    return target;
+  });
+  if (!campaign) {
+    after(async () => { await Promise.all([counter, pending]); });
+    return target;
+  }
+  // Never issue an ID that the receiver cannot look up.
+  const [, result] = await Promise.all([counter, pending]);
+  return result;
 }
 
 export function resolveDateRange(

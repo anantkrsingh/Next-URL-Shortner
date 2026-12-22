@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { getGoogleRedirectUri } from "@/lib/auth";
+import { shareId } from "@/lib/sharing";
 
 const STATE_COOKIE = "tinyur_oauth_state";
 
-export async function GET() {
+export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     return NextResponse.json(
@@ -12,7 +13,8 @@ export async function GET() {
     );
   }
 
-  const state = crypto.randomUUID();
+  const share = shareId(new URL(request.url).searchParams.get("share"));
+  const state = crypto.randomUUID() + (share ? "." + share : "");
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: getGoogleRedirectUri(),

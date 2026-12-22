@@ -94,6 +94,9 @@ export async function POST(request: NextRequest) {
         }
       })
 
+      if (existingAlias?.campaignId) {
+        return NextResponse.json({ error: 'Custom alias is already taken' }, { status: 400 })
+      }
       if (existingAlias && existingAlias.customAlias === customAlias && existingAlias.originalUrl === url) {
         if (user && !existingAlias.userId) {
           await prisma.url.update({
@@ -125,6 +128,14 @@ export async function POST(request: NextRequest) {
       const existingUrl = await prisma.url.findFirst({
         where: {
           originalUrl: url,
+          OR: [{ campaignId: null }, { campaignId: { isSet: false } }],
+          ...(user && {
+            AND: [
+              { OR: [{ userId: user.id }, { userId: null }, { userId: { isSet: false } }] },
+              domainId ? { domainId } : { OR: [{ domainId: null }, { domainId: { isSet: false } }] },
+              { OR: [{ prefix: null }, { prefix: { isSet: false } }] },
+            ],
+          }),
           customAlias: null
         }
       })
@@ -163,6 +174,7 @@ export async function POST(request: NextRequest) {
         originalUrl: url,
         shortCode: shortCode!,
         customAlias: customAlias || null,
+        domainId: domainId || null,
         userId: user?.id ?? null,
       }
     })

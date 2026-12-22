@@ -1,6 +1,7 @@
 "use client";
 
-import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
+import { PendingAction } from "@/components/ui/progress-indicator";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { FaCheck, FaCopy } from "react-icons/fa6";
 import { useApiKey, useGenerateApiKey, useRevokeApiKey } from "@/hooks/useApiKey";
@@ -49,7 +50,20 @@ export default function ApiKeySection() {
         </p>
 
         {isLoading ? (
-          <p className="mt-6 text-sm text-neutral-500"><ProgressIndicator label="Loading" /></p>
+          <SkeletonGroup label="Loading API key" className="mt-6">
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-56 max-w-full" />
+                  <Skeleton className="h-3 w-44" />
+                </div>
+                <div className="flex gap-2">
+                  <Skeleton className="h-10 w-28 rounded-xl" />
+                  <Skeleton className="h-10 w-24 rounded-xl" />
+                </div>
+              </div>
+            </div>
+          </SkeletonGroup>
         ) : (
           <div className="mt-6 space-y-4">
             {revealedKey && (

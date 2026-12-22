@@ -61,6 +61,11 @@ export async function resolveOwnedDomain(
   return domain;
 }
 
+export function shortPath(u: {prefix:string|null;customAlias:string|null;shortCode:string}) {
+  const code = u.customAlias || u.shortCode;
+  return u.prefix ? `/${u.prefix}/${code}` : `/${code}`;
+}
+
 export function formatPrefixedUrl(
   u: {
     id: string;
@@ -75,7 +80,6 @@ export function formatPrefixedUrl(
   },
   domainHostname: string | null = null
 ) {
-  const code = u.customAlias || u.shortCode;
   return {
     id: u.id,
     prefix: u.prefix,
@@ -83,7 +87,7 @@ export function formatPrefixedUrl(
     customAlias: u.customAlias,
     domainId: u.domainId,
     domainHostname,
-    path: u.prefix ? `/${u.prefix}/${code}` : `/${code}`,
+    path: shortPath(u),
     originalUrl: u.originalUrl,
     clicks: u.clicks,
     createdAt: u.createdAt,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from '@/lib/prisma'
+import { isLinkDisabled } from '@/lib/campaigns'
 
 export async function GET(
   request: NextRequest,
@@ -14,6 +15,9 @@ export async function GET(
         originalUrl: true,
         shortCode: true,
         createdAt: true,
+        userId: true,
+        disabledAt: true,
+        campaign: { select: { userId: true, disabledAt: true } },
       }
     })
 
@@ -22,6 +26,9 @@ export async function GET(
         { error: 'Short URL not found' },
         { status: 404 }
       )
+    }
+    if (isLinkDisabled(url)) {
+      return NextResponse.json({ error: 'This link has been disabled by its owner' }, { status: 410 })
     }
 
     return NextResponse.json({
