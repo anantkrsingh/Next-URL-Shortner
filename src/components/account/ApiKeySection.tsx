@@ -3,10 +3,14 @@
 import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
 import { useState } from "react";
 import { FaCheck, FaCopy } from "react-icons/fa6";
+import { hasAdvancedPlanAccess } from "@/lib/plan-access";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useApiKey, useGenerateApiKey, useRevokeApiKey } from "@/hooks/useApiKey";
 
 export default function ApiKeySection() {
   const { data: apiKey, isLoading } = useApiKey();
+  const { data: subscription } = useSubscription();
+  const canGenerateKey = hasAdvancedPlanAccess(subscription);
   const generateKey = useGenerateApiKey();
   const revokeKey = useRevokeApiKey();
 
@@ -17,6 +21,7 @@ export default function ApiKeySection() {
   const hasKey = Boolean(apiKey);
 
   const handleGenerate = async () => {
+    if (!canGenerateKey) return;
     setCopied(false);
     const result = await generateKey.mutateAsync();
     setRevealedKey(result.key);
@@ -44,8 +49,9 @@ export default function ApiKeySection() {
       <section className="border border-neutral-200 bg-white shadow-sm rounded-2xl p-6 sm:p-8">
         <h2 className="text-xl font-bold text-neutral-900">API access</h2>
         <p className="mt-1 max-w-lg text-sm text-neutral-500">
-          Generate a personal API key to shorten links directly to your
-          account from scripts and apps.
+          {canGenerateKey
+            ? "Generate a personal API key to save short links to your account from scripts and apps."
+            : "New API keys require Bulk & API or Enterprise."}
         </p>
 
         {isLoading ? (
@@ -90,14 +96,14 @@ export default function ApiKeySection() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    {canGenerateKey && <button
                       type="button"
                       onClick={handleGenerate}
                       disabled={generateKey.isPending}
                       className="light-input px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100 disabled:opacity-60"
                     >
                       <PendingAction pending={generateKey.isPending} label="Regenerating…">Regenerate</PendingAction>
-                    </button>
+                    </button>}
                     {confirmingRevoke ? (
                       <button
                         type="button"
@@ -134,14 +140,14 @@ export default function ApiKeySection() {
             ) : (
               <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                 <p className="text-sm text-neutral-500">You don&apos;t have an API key yet.</p>
-                <button
+                {canGenerateKey && <button
                   type="button"
                   onClick={handleGenerate}
                   disabled={generateKey.isPending}
                   className="glass-btn mt-4 px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
                 >
                   <PendingAction pending={generateKey.isPending} label="Generating…">Generate API key</PendingAction>
-                </button>
+                </button>}
               </div>
             )}
 

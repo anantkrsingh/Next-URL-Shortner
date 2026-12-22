@@ -64,8 +64,7 @@ export const PLANS: Plan[] = [
       "Share short links on a domain you own",
       "Change the destination without reprinting your QR code",
       "Organize campaigns with readable link prefixes",
-      "See click breakdowns by country, device, and referrer",
-      "Create links from your own tools with an API key",
+      "Track total clicks and clicks over time",
     ],
   },
   {
@@ -80,7 +79,7 @@ export const PLANS: Plan[] = [
       "Automate link creation with the TinyUR API",
       "Use branded domains across campaigns",
       "Edit destinations without changing the shared link",
-      "Measure clicks across campaigns in one dashboard",
+      "See click breakdowns by country, device, and referrer",
     ],
   },
   {

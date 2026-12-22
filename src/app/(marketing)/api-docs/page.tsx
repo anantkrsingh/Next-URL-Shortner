@@ -25,7 +25,7 @@ const endpoints: Endpoint[] = [
       customAlias: "my-custom-alias",
     },
     description:
-      "Create a short URL with an optional custom alias. Without an alias, each request creates a fresh short link, even for the same destination. Pass a personal API key (Account → API in your dashboard) as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
+      "Create a short URL with an optional custom alias. Without an alias, each request creates a fresh short link, even for the same destination. Bulk & API and Enterprise subscribers can create a personal API key under Account → API. Pass your key as a Bearer token to save the link to your account; omit it to shorten anonymously. A key that's present but wrong is rejected with an error rather than falling back to anonymous.",
     parameters: [
       {
         name: "Authorization",

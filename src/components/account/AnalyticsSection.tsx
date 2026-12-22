@@ -4,6 +4,7 @@ import { ProgressIndicator } from "@/components/ui/progress-indicator";
 import { useState } from "react";
 import Link from "next/link";
 import { FiArrowLeft, FiLock } from "react-icons/fi";
+import { hasAdvancedPlanAccess } from "@/lib/plan-access";
 import { useSubscription } from "@/hooks/useSubscription";
 import {
   useAnalyticsOverview,
@@ -26,6 +27,8 @@ export default function AnalyticsSection() {
     subscription.status === "active" &&
     (!subscription.currentPeriodEnd ||
       new Date(subscription.currentPeriodEnd) > new Date());
+
+  const showBreakdowns = hasAdvancedPlanAccess(subscription);
 
   const [today] = useState(() => toIsoDate(new Date()));
   const [days, setDays] = useState<number>(30);
@@ -81,7 +84,9 @@ export default function AnalyticsSection() {
             <p className="mt-1 text-sm text-neutral-500">
               {selectedUrlId && detail.data
                 ? detail.data.url.originalUrl
-                : "Geo, device, OS, browser, and referrer insights across your links."}
+                : showBreakdowns
+                  ? "Geo, device, OS, browser, and referrer insights across your links."
+                  : "Track total clicks and clicks over time."}
             </p>
           </div>
 
@@ -145,8 +150,8 @@ export default function AnalyticsSection() {
         {!isPremium && !subLoading && (
           <div className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-5">
             <p className="text-sm text-neutral-700">
-              Upgrade to Pro or Bulk to unlock detailed click analytics (country,
-              device, OS, browser, and referrer tracking).
+              Upgrade to Pro for click totals and trends, or Bulk &amp; API for country,
+              device, browser, and referrer breakdowns.
             </p>
             <Link
               href="/pricing"
@@ -187,14 +192,18 @@ export default function AnalyticsSection() {
                   label={`Clicks (${rangeLabel})`}
                   value={detail.data?.periodClicks}
                 />
-                <StatCard
-                  label="Top country"
-                  value={detail.data?.countries[0]?.name ?? "—"}
-                />
-                <StatCard
-                  label="Top device"
-                  value={detail.data?.devices[0]?.name ?? "—"}
-                />
+                {showBreakdowns && (
+                  <>
+                    <StatCard
+                      label="Top country"
+                      value={detail.data?.countries[0]?.name ?? "—"}
+                    />
+                    <StatCard
+                      label="Top device"
+                      value={detail.data?.devices[0]?.name ?? "—"}
+                    />
+                  </>
+                )}
               </>
             )}
           </div>
@@ -216,12 +225,14 @@ export default function AnalyticsSection() {
                 )}
               </section>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <BreakdownCard title="Countries" items={activeData.countries} />
-                <BreakdownCard title="Devices" items={activeData.devices} />
-                <BreakdownCard title="Browsers" items={activeData.browsers} />
-                <BreakdownCard title="Referrers" items={activeData.referrers} />
-              </div>
+              {showBreakdowns && (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <BreakdownCard title="Countries" items={activeData.countries} />
+                  <BreakdownCard title="Devices" items={activeData.devices} />
+                  <BreakdownCard title="Browsers" items={activeData.browsers} />
+                  <BreakdownCard title="Referrers" items={activeData.referrers} />
+                </div>
+              )}
             </>
           )}
 

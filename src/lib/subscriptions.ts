@@ -1,3 +1,4 @@
+import { hasAdvancedPlanAccess } from "@/lib/plan-access";
 import { prisma } from "@/lib/prisma";
 import type { Order, OrderStatus } from "../../generated/prisma";
 
@@ -65,4 +66,10 @@ export async function hasPremium(userId: string) {
     sub.status === "active" &&
     (!sub.currentPeriodEnd || sub.currentPeriodEnd > new Date())
   );
+}
+
+/** Advanced analytics and new API keys require a current Bulk or Enterprise plan. */
+export async function hasAdvancedAccess(userId: string) {
+  const subscription = await prisma.subscription.findUnique({ where: { userId } });
+  return hasAdvancedPlanAccess(subscription);
 }

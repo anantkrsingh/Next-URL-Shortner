@@ -122,8 +122,8 @@ export default function PricingPlans() {
       <div className="mx-auto mt-8 max-w-3xl space-y-2 text-center text-sm text-neutral-600">
         <p>Free links keep working after they drop off your recent links list.</p>
         <p>
-          Pro and Bulk &amp; API include the same core link tools. Need a specific
-          link or API volume?{" "}
+          Bulk &amp; API adds API key creation and detailed click breakdowns to Pro’s branded link tools.
+          Need a specific link or API volume?{" "}
           <Link prefetch={false} href="/contact" className="text-[#2c5ff6] hover:underline">
             Ask us before you buy
           </Link>
