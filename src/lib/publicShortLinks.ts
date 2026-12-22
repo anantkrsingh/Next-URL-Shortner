@@ -15,6 +15,13 @@ export async function findPublicShortLink(shortCode: string, prefix?: string) {
     clicks: true,
     userId: true,
     prefix: true,
+    // Campaign labels and disabled state, used to build the redirect.
+    campaignId: true,
+    channel: true,
+    partner: true,
+    placement: true,
+    disabledAt: true,
+    campaign: true,
   } as const;
 
   const exact = await prisma.url.findFirst({ where: { ...scope, shortCode }, select });

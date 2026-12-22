@@ -3,7 +3,8 @@
 import { PendingAction } from "@/components/ui/progress-indicator";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLogin, useSignup } from "@/hooks/useAuth";
+import { sharePath } from "@/lib/sharing";
+import { useAuthFormReady, useLogin, useSignup } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
@@ -13,12 +14,15 @@ const googleStartUrl = `${appOrigin}/api/auth/google`;
 
 export default function AuthForm({
   mode,
+  share = "",
   initialError = "",
 }: {
   mode: AuthMode;
+  share?: string;
   initialError?: string;
 }) {
   const router = useRouter();
+  const ready = useAuthFormReady();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,6 +44,10 @@ export default function AuthForm({
         await loginMutation.mutateAsync({ email, password });
       }
 
+      if (share) {
+        window.location.replace(sharePath(share));
+        return;
+      }
       router.push("/");
       router.refresh();
     } catch (err) {
@@ -48,7 +56,7 @@ export default function AuthForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form method="post" onSubmit={handleSubmit} className="space-y-4">
       {mode === "signup" && (
         <div className="space-y-2">
           <Label htmlFor="name">
@@ -62,7 +70,7 @@ export default function AuthForm({
             maxLength={120}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            disabled={loading}
+            disabled={!ready || loading}
           />
         </div>
       )}
@@ -78,7 +86,7 @@ export default function AuthForm({
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          disabled={loading}
+          disabled={!ready || loading}
         />
       </div>
       <div className="space-y-2">
@@ -94,13 +102,13 @@ export default function AuthForm({
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          disabled={loading}
+          disabled={!ready || loading}
         />
       </div>
       {error && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>
       )}
-      <Button type="submit" disabled={loading} className="w-full">
+      <Button type="submit" disabled={!ready || loading} className="w-full">
         <PendingAction pending={loading} label="Please wait">{mode === "login" ? "Log in" : "Create account"}</PendingAction>
       </Button>
 
@@ -112,7 +120,7 @@ export default function AuthForm({
 
       {/* Use a full-page navigation to the configured auth origin. */}
       <Button asChild variant="outline" className="w-full">
-        <a href={googleStartUrl}>
+        <a href={share ? googleStartUrl + "?share=" + encodeURIComponent(share) : googleStartUrl}>
           <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />

@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useAuthStore, type AuthUser } from "@/store/useAuthStore";
+
+const subscribe = () => () => {};
+
+// Auth controls rely on client handlers for session updates and invite redirects.
+export function useAuthFormReady() {
+  return useSyncExternalStore(subscribe, () => true, () => false);
+}
 
 async function fetchMe(): Promise<AuthUser | null> {
   const res = await fetch("/api/auth/me");

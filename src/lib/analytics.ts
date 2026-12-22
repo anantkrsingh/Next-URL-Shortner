@@ -1,4 +1,7 @@
-import { createHash } from "node:crypto";
+import { destination } from "./campaigns";
+import type { Url, Campaign } from "../../generated/prisma";
+import { createHash, randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hasPremium } from "@/lib/subscriptions";
 
@@ -91,37 +94,61 @@ export function hashClientIp(headers: Headers): string | null {
   return createHash("sha256").update(ip).digest("hex").slice(0, 16);
 }
 
-export function recordClickForUrl(
-  url: { id: string; userId?: string | null; prefix?: string | null },
-  headers: Headers
-): void {
-  if (!url.userId) return;
+export type RedirectableUrl = Pick<
+  Url,
+  "id" | "originalUrl" | "userId" | "prefix" | "channel" | "partner" | "placement"
+> & { campaign: Campaign | null };
 
-  const ua = parseUserAgent(headers.get("user-agent"));
-  const geo = extractGeo(headers);
-  const referrer = extractReferrerHost(headers);
-  const ipHash = hashClientIp(headers);
+/**
+ * Works out where to send a visitor (campaign links get UTM tags and, when conversion tracking
+ * is on, an attribution ID) and records the detailed click event for paid owners. The caller is
+ * responsible for the click counter (see registerRedirectClick).
+ */
+export async function redirectTarget(url: RedirectableUrl, headers: Headers) {
+  const campaign = url.campaign?.userId === url.userId ? url.campaign : null;
+  const target = campaign ? destination(url.originalUrl, campaign.name, url) : url.originalUrl;
 
-  void hasPremium(url.userId)
-    .then((paid) => {
-      if (!paid) return;
-      return prisma.clickEvent.create({
-        data: {
-          urlId: url.id,
-          userId: url.userId,
-          prefix: url.prefix ?? null,
-          country: geo.country,
-          region: geo.region,
-          city: geo.city,
-          deviceType: ua.deviceType,
-          os: ua.os,
-          browser: ua.browser,
-          referrer,
-          ipHash,
-        },
-      });
-    })
-    .catch(() => {});
+  async function record() {
+    if (!url.userId || !(await hasPremium(url.userId))) return target;
+    const tracking = campaign && (campaign.registrations || campaign.enquiries)
+      && await prisma.apiKey.findUnique({ where: { userId: url.userId }, select: { id: true } });
+    const attributionId = tracking ? randomBytes(24).toString("hex") : null;
+    await prisma.clickEvent.create({
+      data: {
+        urlId: url.id,
+        userId: url.userId,
+        prefix: url.prefix,
+        ...extractGeo(headers),
+        ...parseUserAgent(headers.get("user-agent")),
+        referrer: extractReferrerHost(headers),
+        ipHash: hashClientIp(headers),
+        ...(campaign && {
+          campaignId: campaign.id,
+          channel: url.channel,
+          partner: url.partner,
+          placement: url.placement,
+          attributionId,
+          registrations: !!tracking && campaign.registrations,
+          enquiries: !!tracking && campaign.enquiries,
+        }),
+      },
+    });
+    return attributionId && campaign
+      ? destination(url.originalUrl, campaign.name, url, attributionId)
+      : target;
+  }
+
+  const pending = record().catch(() => {
+    console.error("Could not record click");
+    return target;
+  });
+  if (!campaign) {
+    // Plain links: a tracking failure or delay must not hold up the redirect.
+    after(async () => { await pending; });
+    return target;
+  }
+  // Never issue an attribution ID that the receiver cannot look up.
+  return pending;
 }
 
 export function resolveDateRange(

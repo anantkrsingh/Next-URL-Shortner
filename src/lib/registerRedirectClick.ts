@@ -1,10 +1,8 @@
-import { recordClickForUrl } from "@/lib/analytics";
+import { redirectTarget, type RedirectableUrl } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 
-export async function registerRedirectClick(
-  url: { id: string; userId?: string | null; prefix?: string | null },
-  headers: Headers,
-) {
+/** Counts the click and returns the URL to redirect the visitor to. */
+export async function registerRedirectClick(url: RedirectableUrl, headers: Headers): Promise<string> {
   // Await the atomic count update before redirecting. Detailed analytics can
   // still run separately, and a tracking failure must not break a valid link.
   try {
@@ -15,5 +13,5 @@ export async function registerRedirectClick(
   } catch (error) {
     console.error("Failed to update short-link click count", error);
   }
-  recordClickForUrl(url, headers);
+  return redirectTarget(url, headers);
 }

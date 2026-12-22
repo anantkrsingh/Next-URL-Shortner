@@ -1,6 +1,7 @@
 "use client";
 
 import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FiCheck, FiCheckCircle, FiClock, FiCopy, FiEye, FiEyeOff, FiPlus, FiRefreshCw, FiTrash2 } from "react-icons/fi";
@@ -73,10 +74,23 @@ export default function DomainsSection() {
           </thead>
           <tbody className="divide-y divide-neutral-200">
             {isPremium && domains.map((domain) => <DomainRow key={domain.id} domain={domain} />)}
-            {(!isPremium || domains.length === 0) && (
+            {(subLoading || domainsLoading) &&
+              [0, 1].map((i) => (
+                <tr key={i} aria-hidden="true">
+                  <td className="px-6 py-4 sm:pl-8"><Skeleton className="h-4 w-40" /></td>
+                  <td className="px-4 py-4"><Skeleton className="h-4 w-24" /></td>
+                  <td className="px-4 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                  <td className="px-4 py-4">
+                    <Skeleton className="h-4 w-full max-w-xs" />
+                    <Skeleton className="mt-2 h-4 w-3/4 max-w-60" />
+                  </td>
+                  <td className="px-6 py-4 sm:pr-8"><Skeleton className="ml-auto size-9 rounded-lg" /></td>
+                </tr>
+              ))}
+            {!(subLoading || domainsLoading) && (!isPremium || domains.length === 0) && (
               <tr>
                 <td colSpan={5} className="px-6 py-8 text-neutral-600 sm:px-8">
-                  {subLoading || domainsLoading ? <ProgressIndicator label="Loading domains" /> : !isPremium ? (
+                  {!isPremium ? (
                     <Link href="/account/subscription" className="font-semibold text-[#2c5ff6] hover:underline">
                       Upgrade to Pro to add branded domains
                     </Link>
@@ -86,6 +100,7 @@ export default function DomainsSection() {
             )}
           </tbody>
         </table>
+        {(subLoading || domainsLoading) && <LoadingStatus label="Loading domains" />}
       </div>
 
       <dialog

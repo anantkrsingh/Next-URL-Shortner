@@ -1,6 +1,6 @@
 "use client";
 
-import { ProgressIndicator } from "@/components/ui/progress-indicator";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { FiFileText } from "react-icons/fi";
 import { useInvoices } from "@/hooks/useSubscription";
 
@@ -37,6 +37,18 @@ export default function InvoicesSection() {
               <th className="py-2">Status</th>
             </tr>
           </thead>
+          {isLoading && (
+            <tbody aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <tr key={i} className="border-b border-neutral-100 last:border-0">
+                  <td className="py-3.5 pr-4"><Skeleton className="h-4 w-20" /></td>
+                  <td className="py-3.5 pr-4"><Skeleton className="h-4 w-32" /></td>
+                  <td className="py-3.5 pr-4"><Skeleton className="h-4 w-16" /></td>
+                  <td className="py-3.5"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                </tr>
+              ))}
+            </tbody>
+          )}
           {invoices && invoices.length > 0 && (
             <tbody>
               {invoices.map((invoice) => (
@@ -66,11 +78,7 @@ export default function InvoicesSection() {
           )}
         </table>
 
-        {isLoading && (
-          <div className="py-8 text-center text-neutral-500">
-            <ProgressIndicator label="Loading invoices" />
-          </div>
-        )}
+        {isLoading && <LoadingStatus label="Loading invoices" />}
 
         {!isLoading && invoices && invoices.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-12 text-center">

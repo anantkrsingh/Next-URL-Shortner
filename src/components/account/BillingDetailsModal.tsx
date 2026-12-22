@@ -1,6 +1,7 @@
 "use client";
 
-import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
+import { PendingAction } from "@/components/ui/progress-indicator";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
@@ -171,7 +172,21 @@ export default function BillingDetailsModal({
         </p>
 
         {isLoading ? (
-          <p className="mt-8 text-sm text-neutral-500"><ProgressIndicator label="Loading" /></p>
+          <SkeletonGroup label="Loading billing details" className="mt-6 space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="space-y-1.5">
+                  <Skeleton className="h-3.5 w-20" />
+                  <Skeleton className="h-11 w-full rounded-xl" />
+                </div>
+              ))}
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-11 w-full rounded-xl" />
+            </div>
+            <Skeleton className="h-11 w-full rounded-xl" />
+          </SkeletonGroup>
         ) : isEditing ? (
           <form onSubmit={handleSave} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

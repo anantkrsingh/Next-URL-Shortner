@@ -4,9 +4,12 @@ import { ProgressIndicator } from "@/components/ui/progress-indicator";
 import { createContext, useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { notFound, useRouter, useSelectedLayoutSegment, useSelectedLayoutSegments } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import {
   FiActivity,
+  FiTarget,
+  FiShare2,
   FiBarChart2,
   FiChevronRight,
   FiCode,
@@ -26,7 +29,6 @@ import { useCurrentUser, useLogout } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
-import ProfileCard from "./ProfileCard";
 import ProfileSection from "./ProfileSection";
 import SecuritySection from "./SecuritySection";
 import UsageSection from "./UsageSection";
@@ -35,6 +37,7 @@ import ApiKeySection from "./ApiKeySection";
 import SubscriptionSection from "./SubscriptionSection";
 import InvoicesSection from "./InvoicesSection";
 import AnalyticsSection from "./AnalyticsSection";
+import CampaignsSection, { campaignsQuery } from "./CampaignsSection";
 
 export type AccountUser = {
   id: string;
@@ -51,6 +54,8 @@ type SectionId =
   | "api"
   | "domains"
   | "analytics"
+  | "campaigns"
+  | "shared"
   | "sms"
   | "subscription"
   | "invoices";
@@ -73,6 +78,8 @@ const NAV_GROUPS: {
     label: "Links",
     items: [
       { id: "analytics", label: "Analytics", icon: FiActivity },
+      { id: "campaigns", label: "Campaigns", icon: FiTarget },
+      { id: "shared", label: "Shared with me", icon: FiShare2 },
     ],
   },
   {
@@ -109,6 +116,9 @@ export default function AccountView({
 
   const section = useSelectedLayoutSegment();
   const current = NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === section);
+  const segments = useSelectedLayoutSegments();
+  const openCampaignId = section === "campaigns" && segments[1] ? segments[1] : undefined;
+  const openCampaign = useOpenCampaignName(serverUser.id, openCampaignId);
 
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -187,6 +197,17 @@ export default function AccountView({
           </div>
 
           <nav className="flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 py-3">
+            <Link
+              prefetch={false}
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              title={collapsed ? "New link" : undefined}
+              aria-label="New link"
+              className="flex items-center gap-3 overflow-hidden rounded-xl bg-[#2c5ff6] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1f4cdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2c5ff6]"
+            >
+              <FiPlus className="h-[18px] w-[18px] shrink-0" aria-hidden />
+              <span className={cn("shrink-0 whitespace-nowrap", whenExpanded)}>New link</span>
+            </Link>
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
                 <div className="relative">
@@ -238,37 +259,33 @@ export default function AccountView({
               <FiHome className="h-[18px] w-[18px] shrink-0" />
               <span className={cn("whitespace-nowrap", whenExpanded)}>Back to site</span>
             </Link>
-            <div className="relative">
-              <div className={cn("w-[231px]", whenExpanded)}>
-                <ProfileCard
-                  name={displayName}
-                  email={serverUser.email}
-                  logoutPending={logoutMutation.isPending}
-                  onLogout={logout}
-                  onAccount={() => setMobileOpen(false)}
-                />
-              </div>
-              <div className={cn(
-                "absolute inset-y-0 left-[5px] hidden flex-col items-center justify-center gap-3 transition-[opacity,visibility] duration-200 motion-reduce:transition-none lg:flex",
-                collapsed ? "visible opacity-100" : "invisible opacity-0"
-              )}>
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2c5ff6] text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-                  title={`${displayName} · ${serverUser.email}`}
-                >
+            <div className={cn("flex items-center gap-1", collapsed && "lg:flex-col")}>
+              <Link
+                href="/account/profile"
+                prefetch={false}
+                onClick={() => setMobileOpen(false)}
+                title={`${displayName} · ${serverUser.email}`}
+                aria-label={`View profile for ${displayName}, ${serverUser.email}`}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 py-2 hover:bg-neutral-100 focus-visible:outline-[#2c5ff6]"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2c5ff6]/10 text-sm font-bold text-[#1f4cdb]">
                   {initial}
                 </span>
-                <button
-                  type="button"
-                  onClick={logout}
-                  disabled={logoutMutation.isPending}
-                  className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
-                  aria-label="Log out"
-                  title="Log out"
-                >
-                  {logoutMutation.isPending ? <ProgressIndicator label="Logging out" /> : <FiLogOut className="h-4 w-4" />}
-                </button>
-              </div>
+                <span className={cn("min-w-0", collapsed && "lg:hidden")}>
+                  <span className="block truncate text-sm font-semibold text-neutral-900">{displayName}</span>
+                  <span className="block truncate text-xs text-neutral-600">{serverUser.email}</span>
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                disabled={logoutMutation.isPending}
+                className="shrink-0 rounded-lg p-2.5 text-neutral-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-[#2c5ff6] disabled:opacity-60"
+                aria-label="Log out"
+                title="Log out"
+              >
+                {logoutMutation.isPending ? <ProgressIndicator label="Logging out" /> : <FiLogOut className="h-4 w-4" />}
+              </button>
             </div>
           </div>
         </aside>
@@ -289,14 +306,28 @@ export default function AccountView({
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="text-neutral-500">Dashboard</span>
               <FiChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
-              <h1 className="truncate font-semibold text-neutral-900">{current?.label ?? "Account"}</h1>
+              {openCampaignId ? (
+                <>
+                  <Link
+                    href="/account/campaigns"
+                    className="shrink-0 text-neutral-500 hover:text-neutral-900 hover:underline"
+                  >
+                    Campaigns
+                  </Link>
+                  <FiChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+                  <h1 className="truncate font-semibold text-neutral-900" aria-current="page">
+                    {openCampaign.name ??
+                      (openCampaign.pending ? (
+                        <span className="inline-block h-4 w-40 animate-pulse rounded bg-neutral-200 align-middle" />
+                      ) : (
+                        "Campaign"
+                      ))}
+                  </h1>
+                </>
+              ) : (
+                <h1 className="truncate font-semibold text-neutral-900">{current?.label ?? "Account"}</h1>
+              )}
             </nav>
-            <Button asChild size="sm" className="ml-auto">
-              <Link prefetch={false} href="/">
-                <FiPlus className="h-4 w-4" aria-hidden />
-                <span className="hidden sm:inline">New link</span>
-              </Link>
-            </Button>
           </header>
 
           <main id="main-content" className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
@@ -306,6 +337,21 @@ export default function AccountView({
       </div>
     </AccountUserContext.Provider>
   );
+}
+
+export function AccountCampaign({ campaignId }: { campaignId: string }) {
+  const user = useContext(AccountUserContext)!;
+  return <CampaignsSection userId={user.id} campaignId={campaignId} />;
+}
+
+/** Name of the campaign open at /account/campaigns/<id>, from the shared campaigns cache. */
+function useOpenCampaignName(userId: string, campaignId: string | undefined) {
+  const query = useQuery({
+    ...campaignsQuery(userId),
+    enabled: !!campaignId,
+    select: (data) => data.campaigns.find((c) => c.id === campaignId)?.name,
+  });
+  return { name: query.data, pending: query.isPending && !!campaignId };
 }
 
 export function AccountSection({ section }: { section: string }) {
@@ -323,6 +369,8 @@ export function AccountSection({ section }: { section: string }) {
       return <DomainsSection />;
     case "analytics":
       return <AnalyticsSection />;
+    case "campaigns":
+      return <CampaignsSection userId={user.id} />;
   
     case "subscription":
       return <SubscriptionSection />;

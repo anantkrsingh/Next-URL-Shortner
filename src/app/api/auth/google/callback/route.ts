@@ -16,6 +16,7 @@ import {
   parseFlowCookie,
   verifyNonce,
 } from "@/lib/google-oauth";
+import { sharePath } from "@/lib/sharing";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
     }
     return response;
   };
-  const fail = (message: string) => finish(oauthError(message, config.appUrl));
+  const fail = (message: string) => finish(oauthError(message, config.appUrl, flow?.share));
   const code = params.get("code");
 
   if (!flow) {
@@ -73,7 +74,8 @@ export async function GET(request: NextRequest) {
 
     stage = "account_lookup";
     const select = { id: true, name: true, email: true } as const;
-    let user = await prisma.user.findUnique({ where: { googleId: profile.sub }, select });
+    // googleId uniqueness comes from the partial index in prisma/google-id-index.mjs.
+    let user = await prisma.user.findFirst({ where: { googleId: profile.sub }, select });
     if (!user) {
       // Password signups do not verify email ownership. Do not silently
       // attach a Google identity to an unrelated or unverified account.
@@ -94,14 +96,15 @@ export async function GET(request: NextRequest) {
       } catch (error) {
         if ((error as { code?: string } | null)?.code !== "P2002") throw error;
         // Another callback may have completed signup concurrently.
-        user = await prisma.user.findUnique({ where: { googleId: profile.sub }, select });
+        user = await prisma.user.findFirst({ where: { googleId: profile.sub }, select });
         if (!user) return fail(SIGN_IN_WITH_PASSWORD);
       }
     }
 
     stage = "session_creation";
-    const token = await createSessionToken(user);
-    const response = oauthRedirect(new URL("/", config.appUrl));
+    // Google verified this address, so shared analytics can trust it.
+    const token = await createSessionToken(user, user.email === email);
+    const response = oauthRedirect(new URL(flow.share ? sharePath(flow.share) : "/", config.appUrl));
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     return finish(response);
   } catch {

@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
 import { NextResponse } from "next/server";
 import { getAppUrl, getGoogleRedirectUri } from "@/lib/auth";
+import { shareId } from "@/lib/sharing";
 
 export const GOOGLE_START_PATH = "/api/auth/google";
 export const GOOGLE_CALLBACK_PATH = "/api/auth/google/callback";
@@ -45,9 +46,11 @@ export function oauthRedirect(url: URL | string) {
   });
 }
 
-export function oauthError(message: string, appUrl: URL | string = getAppUrl()) {
+export function oauthError(message: string, appUrl: URL | string = getAppUrl(), share = "") {
   const url = new URL("/login", appUrl);
   url.searchParams.set("error", message);
+  // Keep a partner invitation so the next sign-in attempt still lands on it.
+  if (share) url.searchParams.set("share", share);
   return oauthRedirect(url);
 }
 
@@ -69,11 +72,18 @@ export function randomFlowValue() {
   return randomBytes(32).toString("base64url");
 }
 
+/** Cookie value: verifier.nonce, plus .shareId when sign-in started from a partner invitation. */
+export function flowCookieValue(verifier: string, nonce: string, share = "") {
+  return [verifier, nonce, ...(share ? [share] : [])].join(".");
+}
+
 export function parseFlowCookie(value: string | undefined) {
-  const [verifier, nonce, extra] = value?.split(".") ?? [];
+  const [verifier, nonce, invite, extra] = value?.split(".") ?? [];
   if (!verifier || !nonce || extra !== undefined ||
       !RANDOM_VALUE.test(verifier) || !RANDOM_VALUE.test(nonce)) return null;
-  return { verifier, nonce };
+  const share = invite === undefined ? "" : shareId(invite);
+  if (invite !== undefined && !share) return null;
+  return { verifier, nonce, share };
 }
 
 export function verifyNonce(expected: string, received: unknown) {

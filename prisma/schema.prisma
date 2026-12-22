@@ -21,17 +21,56 @@ model Url {
   customAlias String?
   prefix      String?
   domainId    String?      @db.ObjectId
+  campaignId  String?      @db.ObjectId
+  campaign    Campaign?    @relation(fields: [campaignId], references: [id])
+  channel     String?
+  partner     String?
+  placement   String?
+  disabledAt  DateTime?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   clicks      Int          @default(0)
   userId      String?      @db.ObjectId
   user        User?        @relation(fields: [userId], references: [id])
   clickEvents ClickEvent[]
+  shares      AnalyticsShare[]
 
   @@index([userId])
   @@index([prefix, shortCode])
   @@index([prefix, customAlias])
   @@map("urls")
+}
+
+model AnalyticsShare {
+  id         String    @id @default(uuid()) @map("_id")
+  urlId      String    @db.ObjectId
+  url        Url       @relation(fields: [urlId], references: [id], onDelete: Cascade)
+  ownerId    String    @db.ObjectId
+  campaignId String    @db.ObjectId
+  email      String
+  metrics    String[]
+  expiresAt  DateTime?
+  delivered  Boolean   @default(false)
+
+  @@unique([urlId, email])
+  @@index([email, expiresAt])
+  @@map("analytics_shares")
+}
+
+model Campaign {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  name           String
+  description    String?
+  /// Channels offered when adding links (e.g. WhatsApp, Email). Links may still use others.
+  channels       String[] @default([])
+  registrations  Boolean  @default(false)
+  enquiries      Boolean  @default(false)
+  disabledAt     DateTime?
+  urls           Url[]
+
+  @@index([userId])
+  @@map("campaigns")
 }
 
 model ClickEvent {
@@ -48,11 +87,35 @@ model ClickEvent {
   browser    String   @default("unknown")
   referrer   String?
   ipHash     String?
+  campaignId String?  @db.ObjectId
+  channel    String?
+  partner    String?
+  placement  String?
+  attributionId String?
+  registrations Boolean?
+  enquiries     Boolean?
+  conversions   Conversion[]
   createdAt  DateTime @default(now())
 
   @@index([urlId, createdAt])
+  @@index([userId, campaignId, createdAt])
+  @@index([userId, attributionId])
   @@index([userId, createdAt])
   @@map("click_events")
+}
+
+model Conversion {
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String     @db.ObjectId
+  externalEventId String
+  type            String
+  clickId         String     @db.ObjectId
+  click           ClickEvent @relation(fields: [clickId], references: [id], onDelete: Cascade)
+  createdAt       DateTime   @default(now())
+
+  @@unique([userId, externalEventId])
+  @@index([clickId])
+  @@map("conversions")
 }
 
 model Contact {
@@ -71,7 +134,11 @@ model User {
   name           String
   email          String          @unique
   passwordHash   String?
-  googleId       String?         @unique
+  shareCodeHash  String?
+  shareCodeUntil DateTime?
+  shareAttempts  Int?
+  // Uniqueness is enforced by the MongoDB partial index in prisma/google-id-index.mjs.
+  googleId       String?
   image          String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt

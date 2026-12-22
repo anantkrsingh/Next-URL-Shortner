@@ -1,6 +1,7 @@
 "use client";
 
 import { PendingAction, ProgressIndicator } from "@/components/ui/progress-indicator";
+import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -154,7 +155,24 @@ export default function RecentLinksSection() {
       <h2 className="mb-4 text-lg font-bold text-neutral-900">Your Recent Links</h2>
 
       {isLoading ? (
-        <p className="text-sm text-neutral-500"><ProgressIndicator label="Loading" /></p>
+        <SkeletonGroup label="Loading recent links" className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3"
+            >
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-48 max-w-full" />
+                <Skeleton className="h-3.5 w-72 max-w-full" />
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Skeleton className="size-10 rounded-xl" />
+                <Skeleton className="size-10 rounded-xl" />
+                <Skeleton className="size-10 rounded-xl max-sm:hidden" />
+              </div>
+            </div>
+          ))}
+        </SkeletonGroup>
       ) : (
         <ul className="space-y-3">
           {rows.map((link) => (

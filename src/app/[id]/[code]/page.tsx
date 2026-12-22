@@ -1,5 +1,7 @@
 import { findPublicShortLink } from "@/lib/publicShortLinks";
 import { registerRedirectClick } from "@/lib/registerRedirectClick";
+import { isLinkDisabled } from "@/lib/campaigns";
+import DisabledLink from "@/components/DisabledLink";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -16,7 +18,7 @@ export default async function PrefixedRedirectPage({
   const urlData = await findPublicShortLink(code, prefix);
 
   if (!urlData) notFound();
+  if (isLinkDisabled(urlData)) return <DisabledLink />;
 
-  await registerRedirectClick(urlData, await headers());
-  redirect(urlData.originalUrl);
+  redirect(await registerRedirectClick(urlData, await headers()));
 }

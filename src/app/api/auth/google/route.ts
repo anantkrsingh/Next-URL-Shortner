@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import {
   flowCookieName,
   flowCookieOptions,
+  flowCookieValue,
   GOOGLE_START_PATH,
   googleClient,
   googleConfig,
@@ -11,12 +12,15 @@ import {
   oauthRedirect,
   randomFlowValue,
 } from "@/lib/google-oauth";
+import { shareId } from "@/lib/sharing";
 
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
   try {
     const config = googleConfig();
+    // A partner invitation to return to after sign-in, if any.
+    const share = shareId(request.nextUrl.searchParams.get("share"));
 
     // Set the cookie on the same host Google will send the browser back to.
     // The target comes from configuration, never from a forwarded header.
@@ -27,7 +31,9 @@ export async function GET(request: NextRequest) {
     const host = request.headers.get("host")?.toLowerCase() ?? request.nextUrl.host;
     const publicHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
     if (host === secondaryHost || (host !== canonicalHost && publicHost === secondaryHost)) {
-      return oauthRedirect(new URL(GOOGLE_START_PATH, config.callback));
+      const start = new URL(GOOGLE_START_PATH, config.callback);
+      if (share) start.searchParams.set("share", share);
+      return oauthRedirect(start);
     }
 
     const state = randomFlowValue();
@@ -45,7 +51,7 @@ export async function GET(request: NextRequest) {
     });
 
     const response = oauthRedirect(url);
-    response.cookies.set(flowCookieName(state)!, `${verifier}.${nonce}`, flowCookieOptions(config.callback));
+    response.cookies.set(flowCookieName(state)!, flowCookieValue(verifier, nonce, share), flowCookieOptions(config.callback));
     return response;
   } catch {
     console.error("Google OAuth: start failed");

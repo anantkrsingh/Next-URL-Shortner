@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findPublicShortLink } from "@/lib/publicShortLinks";
+import { isLinkDisabled } from "@/lib/campaigns";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export async function GET(
 
     if (!url) {
       return NextResponse.json({ error: "TinyUR link not found." }, { status: 404 });
+    }
+    if (isLinkDisabled(url)) {
+      return NextResponse.json({ error: "This link has been disabled by its owner." }, { status: 410 });
     }
 
     return NextResponse.json({

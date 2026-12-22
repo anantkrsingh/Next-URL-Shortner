@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findPublicShortLink } from "@/lib/publicShortLinks";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,8 @@ export async function GET(
     const prefix = request.nextUrl.searchParams.get("prefix") || undefined;
     const url = await findPublicShortLink(shortCode, prefix);
 
-    if (!url) {
+    // Campaign link counts are private to the link owner.
+    if (!url || (url.campaignId && (!url.userId || (await getCurrentUser())?.id !== url.userId))) {
       return NextResponse.json({ error: "TinyUR link not found." }, { status: 404 });
     }
 
