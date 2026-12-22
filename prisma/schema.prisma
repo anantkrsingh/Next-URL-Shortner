@@ -61,6 +61,9 @@ model Campaign {
   id             String   @id @default(auto()) @map("_id") @db.ObjectId
   userId         String   @db.ObjectId
   name           String
+  description    String?
+  /// Channels offered when adding links (e.g. WhatsApp, Email). Links may still use others.
+  channels       String[] @default([])
   registrations  Boolean  @default(false)
   enquiries      Boolean  @default(false)
   disabledAt     DateTime?

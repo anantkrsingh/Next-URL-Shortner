@@ -1,7 +1,12 @@
 import { requirePremiumUser } from "@/lib/premiumAuth";
-import { generateShortCode, normalizePrefix, resolveOwnedDomain } from "@/lib/prefixUrls";
+import { ALIAS_RE, generateShortCode, normalizePrefix, resolveOwnedDomain } from "@/lib/prefixUrls";
+import { isReservedLinkSegment } from "@/lib/reservedLinkSegments";
+import { findPublicShortLink } from "@/lib/publicShortLinks";
+
+/** Root aliases follow the main shortener's rule (they become the short code). */
+const ROOT_ALIAS = /^[a-zA-Z0-9_-]{3,50}$/;
 import { prisma } from "@/lib/prisma";
-import { destination } from "@/lib/campaigns";
+import { channelLimits, destination } from "@/lib/campaigns";
 import cache from "@/lib/cache";
 
 export async function POST(request: Request) {
@@ -15,7 +20,7 @@ export async function POST(request: Request) {
     typeof body?.campaignId !== "string" ||
     !idPattern.test(body.campaignId) ||
     typeof body.originalUrl !== "string" ||
-    ["channel", "partner", "placement", "domainId", "prefix", "id"].some(
+    ["channel", "partner", "placement", "domainId", "prefix", "alias", "id"].some(
       (field) => body[field] != null && (typeof body[field] !== "string" || body[field].length > 100),
     )
   ) {
@@ -35,6 +40,16 @@ export async function POST(request: Request) {
     destination(data.originalUrl, campaign.name, data);
   } catch {
     return invalid("Use a valid HTTP or HTTPS destination.");
+  }
+  // A channel typed on a link becomes one of the campaign's channels for next time.
+  const known = campaign.channels ?? [];
+  if (
+    data.channel &&
+    data.channel.length <= channelLimits.length &&
+    known.length < channelLimits.count &&
+    !known.some((c) => c.toLowerCase() === data.channel!.toLowerCase())
+  ) {
+    await prisma.campaign.update({ where: { id: campaignId, userId }, data: { channels: [...known, data.channel] } });
   }
 
   if (id != null) {
@@ -56,13 +71,54 @@ export async function POST(request: Request) {
   if (prefix && "error" in prefix) return invalid(prefix.error);
   const domain = await resolveOwnedDomain(userId, body.domainId);
   if (domain && "error" in domain) return invalid(domain.error);
+
+  // Same alias rules as the main shortener: under a prefix the alias must be unique within
+  // that prefix; at the root it becomes the short code itself and must not shadow a site route.
+  const alias = body.alias?.trim() || null;
+  const taken = () =>
+    Response.json(
+      { error: `The alias "${alias}" is already in use${prefix ? ` under /${prefix.prefix}` : ""}.` },
+      { status: 409 },
+    );
+  if (alias) {
+    if (prefix) {
+      if (!ALIAS_RE.test(alias)) {
+        return invalid("With a prefix, the alias must be 2–30 letters, numbers, hyphens or underscores.");
+      }
+      const clash = await prisma.url.findFirst({
+        where: { prefix: prefix.prefix, OR: [{ customAlias: alias }, { shortCode: alias }] },
+        select: { id: true },
+      });
+      if (clash) return taken();
+    } else {
+      if (!ROOT_ALIAS.test(alias)) {
+        return invalid("The alias must be 3–50 letters, numbers, hyphens or underscores.");
+      }
+      if (isReservedLinkSegment(alias)) return invalid("That alias is reserved. Try another.");
+      if (await findPublicShortLink(alias)) return taken();
+    }
+  }
+
   // Each placement needs its own code even when destinations match.
-  const shortCode = generateShortCode(10);
-  const created = await prisma.url.create({
-    data: { ...data, userId, shortCode, prefix: prefix?.prefix ?? null, domainId: domain?.id ?? null },
-    select: { id: true },
-  });
-  return Response.json(created, { status: 201 });
+  const shortCode = alias && !prefix ? alias : generateShortCode(10);
+  try {
+    const created = await prisma.url.create({
+      data: {
+        ...data,
+        userId,
+        shortCode,
+        customAlias: alias,
+        prefix: prefix?.prefix ?? null,
+        domainId: domain?.id ?? null,
+      },
+      select: { id: true },
+    });
+    return Response.json(created, { status: 201 });
+  } catch (error) {
+    // The unique shortCode index settles a race for the same root alias.
+    if (alias && error && typeof error === "object" && "code" in error && error.code === "P2002") return taken();
+    throw error;
+  }
 }
 
 /** Disable or re-enable a single link. Its destination, labels and history are unchanged. */

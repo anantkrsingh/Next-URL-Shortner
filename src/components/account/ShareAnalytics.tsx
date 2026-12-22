@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
+import { Field, InfoTip, inputClass } from "@/components/ui/field";
 import { apiFetch } from "@/lib/api";
 import { metrics, metricNames, sharePath, type Metric } from "@/lib/sharing";
 
@@ -18,9 +19,6 @@ type Share = {
 
 type Action = { method: "POST" | "PATCH" | "DELETE"; at: string; body: object };
 
-const field =
-  "mt-1 block w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-sm font-normal text-neutral-900";
-const fieldLabel = "min-w-0 text-xs font-medium text-neutral-600";
 const compact = "px-3 py-1";
 
 function formatExpiry(iso: string) {
@@ -55,7 +53,13 @@ function readForm(form: HTMLFormElement) {
 function MetricPicker({ available, isChecked }: { available: Metric[]; isChecked: (m: Metric) => boolean }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-xs font-medium text-neutral-600">Visible metrics</legend>
+      <legend className="mb-1.5 flex items-center gap-1 text-xs font-medium text-neutral-600">
+        Visible metrics
+        <InfoTip label="Visible metrics">
+          Only the ticked numbers appear on the partner’s page. Registrations and enquiries need connected
+          conversion tracking.
+        </InfoTip>
+      </legend>
       <div className="flex flex-wrap gap-1.5">
         {metrics.map((m) => {
           const off = !available.includes(m);
@@ -124,6 +128,7 @@ function ErrorText({ message }: { message?: string }) {
 
 export default function ShareAnalytics({ userId, linkId }: { userId: string; linkId: string }) {
   const endpoint = "/api/campaigns/links/" + linkId + "/shares";
+  const emailId = useId();
   const [editing, setEditing] = useState("");
   const [inviteKey, setInviteKey] = useState(0);
   const [problem, setProblem] = useState<{ at: string; message: string } | null>(null);
@@ -208,17 +213,24 @@ export default function ShareAnalytics({ userId, linkId }: { userId: string; lin
       </div>
 
       <form key={inviteKey} className="space-y-3" onSubmit={(e) => submit(e)}>
-        <label className={fieldLabel + " block sm:max-w-md"}>
-          Partner email
+        <Field
+          label="Partner email"
+          htmlFor={emailId}
+          required
+          className="sm:max-w-md"
+          info="We email an invitation to this address. When they sign in with it, they see the metrics you tick below, for this link only."
+        >
           <input
+            id={emailId}
             type="email"
             name="email"
             required
+            aria-required="true"
             maxLength={254}
             placeholder="partner@company.com"
-            className={field}
+            className={inputClass}
           />
-        </label>
+        </Field>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <MetricPicker available={available} isChecked={(m) => m === "clicks"} />
           <Button size="sm" type="submit" disabled={busy}>

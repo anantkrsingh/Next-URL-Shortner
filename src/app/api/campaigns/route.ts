@@ -2,6 +2,7 @@ import { requirePremiumUser } from "@/lib/premiumAuth";
 import { getAppUrl } from "@/lib/auth";
 import { shortPath } from "@/lib/prefixUrls";
 import { prisma } from "@/lib/prisma";
+import { channelLimits, cleanChannels } from "@/lib/campaigns";
 
 export async function GET(request: Request) {
   const auth = await requirePremiumUser(request);
@@ -21,12 +22,24 @@ export async function GET(request: Request) {
     const host = url.domainId && hosts.get(url.domainId);
     const shortUrl = (host ? "https://" + host : getAppUrl()) + shortPath(url);
     const { id, campaignId, originalUrl, channel, partner, placement } = url;
-    return { id, campaignId, shortUrl, originalUrl, channel, partner, placement, disabled: !!url.disabledAt };
+    return {
+      id,
+      campaignId,
+      shortUrl,
+      originalUrl,
+      channel,
+      partner,
+      placement,
+      clicks: url.clicks,
+      disabled: !!url.disabledAt,
+    };
   });
   return Response.json({
-    campaigns,
+    // Older campaigns predate description and channels.
+    campaigns: campaigns.map((c) => ({ ...c, description: c.description ?? null, channels: c.channels ?? [] })),
     links,
     domains: domains.filter((d) => d.active && d.verified),
+    defaultHost: new URL(getAppUrl()).host,
     hasKey: !!key,
   });
 }
@@ -37,15 +50,37 @@ export async function POST(request: Request) {
   const userId = auth.user.id;
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  if (
-    !name ||
-    name.length > 100 ||
-    typeof body.registrations !== "boolean" ||
-    typeof body.enquiries !== "boolean"
-  ) {
-    return Response.json({ error: "Provide a campaign name and tracking settings." }, { status: 400 });
+  if (!name || name.length > 100) {
+    return Response.json({ error: "Provide a campaign name of up to 100 characters." }, { status: 400 });
   }
-  const { registrations, enquiries, id } = body;
+  if (body.description != null && typeof body.description !== "string") {
+    return Response.json({ error: "The description must be text." }, { status: 400 });
+  }
+  const description = (body.description ?? "").trim();
+  if (description.length > channelLimits.description) {
+    return Response.json(
+      { error: `Keep the description under ${channelLimits.description} characters.` },
+      { status: 400 },
+    );
+  }
+  const channels = body.channels === undefined ? undefined : cleanChannels(body.channels);
+  if (channels === null) {
+    return Response.json(
+      { error: `Use up to ${channelLimits.count} channels of at most ${channelLimits.length} characters.` },
+      { status: 400 },
+    );
+  }
+  // Outcome tracking is optional and no longer set from the dashboard; when omitted,
+  // an existing campaign keeps its settings and a new one tracks clicks only.
+  const flags = ["registrations", "enquiries"] as const;
+  if (flags.some((f) => body[f] !== undefined && typeof body[f] !== "boolean")) {
+    return Response.json({ error: "Tracking settings must be true or false." }, { status: 400 });
+  }
+  const { registrations, enquiries, id } = body as {
+    registrations?: boolean;
+    enquiries?: boolean;
+    id?: unknown;
+  };
   if (
     (registrations || enquiries) &&
     !(await prisma.apiKey.findUnique({ where: { userId }, select: { id: true } }))
@@ -61,11 +96,30 @@ export async function POST(request: Request) {
       return Response.json({ error: "Campaign not found." }, { status: 404 });
     }
     return Response.json(
-      await prisma.campaign.update({ where: { id, userId }, data: { registrations, enquiries } }),
+      // Renaming changes utm_campaign for future clicks only.
+      await prisma.campaign.update({
+        where: { id, userId },
+        data: {
+          name,
+          registrations,
+          enquiries,
+          channels,
+          ...(body.description !== undefined && { description: description || null }),
+        },
+      }),
     );
   }
   return Response.json(
-    await prisma.campaign.create({ data: { userId, name, registrations, enquiries } }),
+    await prisma.campaign.create({
+      data: {
+        userId,
+        name,
+        description: description || null,
+        channels: channels ?? [],
+        registrations: registrations ?? false,
+        enquiries: enquiries ?? false,
+      },
+    }),
     { status: 201 },
   );
 }

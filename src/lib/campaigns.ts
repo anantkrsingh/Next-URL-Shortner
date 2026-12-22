@@ -1,11 +1,41 @@
 export type Labels = { channel: string | null; partner: string | null; placement: string | null };
 export type Tracking = { registrations: boolean; enquiries: boolean };
-export type Campaign = Tracking & { id: string; name: string; disabledAt?: string | null };
+export type Campaign = Tracking & {
+  id: string;
+  name: string;
+  description: string | null;
+  channels: string[];
+  disabledAt?: string | null;
+};
+
+export const channelLimits = { count: 30, length: 50, description: 500 };
+
+/**
+ * Trim, drop blanks and remove case-insensitive duplicates (channels become lowercase
+ * utm_source, so "Email" and "email" are the same). Returns null when the input is invalid.
+ */
+export function cleanChannels(input: unknown): string[] | null {
+  if (!Array.isArray(input)) return null;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of input) {
+    if (typeof item !== "string") return null;
+    const name = item.trim().replace(/\s+/g, " ");
+    if (!name) continue;
+    if (name.length > channelLimits.length) return null;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out.length > channelLimits.count ? null : out;
+}
 export type CampaignLink = Labels & {
   id: string;
   campaignId: string | null;
   shortUrl: string;
   originalUrl: string;
+  clicks: number;
   disabled: boolean;
 };
 

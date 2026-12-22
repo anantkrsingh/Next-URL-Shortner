@@ -12,9 +12,11 @@ export const campaignInput = {
 };
 
 export default function CampaignSelect({
-  label, options, value, onChange, disabled, name, className,
+  label, labelledBy, options, value, onChange, disabled, name, className,
 }: {
-  label: string;
+  /** Visible label. Omit when an outer <Field> renders it, and pass labelledBy instead. */
+  label?: string;
+  labelledBy?: string;
   options: [string, string][];
   value?: string;
   onChange?: (value: string) => void;
@@ -22,10 +24,11 @@ export default function CampaignSelect({
   name?: string;
   className?: string;
 }) {
-  const labelId = useId();
+  const ownId = useId();
+  const labelId = labelledBy ?? ownId;
   return (
     <div className={className}>
-      <span id={labelId}>{label}</span>
+      {label && <span id={labelId}>{label}</span>}
       <Select
         labelId={labelId}
         size="small"

@@ -60,6 +60,8 @@ export default function CampaignReport({
   });
   const report = query.data;
   const max = Math.max(1, ...(report?.timeline.map((d) => d.clicks) ?? []));
+  // Outcomes appear only for campaigns that track them, or that have outcome data in this range.
+  const shown = report ? outcomes.filter((key) => campaign[key] || report.total[key].eligible > 0) : [];
   return (
     <>
       <section className={panel}>
@@ -95,7 +97,7 @@ export default function CampaignReport({
                   <dt>Recorded clicks</dt>
                   <dd className="text-3xl font-bold">{report.total.clicks.toLocaleString()}</dd>
                 </div>
-                {outcomes.map((key) => {
+                {shown.map((key) => {
                   const metric = report.total[key];
                   const ratio = rate(metric);
                   return (
@@ -158,10 +160,10 @@ export default function CampaignReport({
                 </p>
               )}
               <p className="mt-3 text-sm text-neutral-600">
-                Dates select clicks in UTC, including both days. Each rate counts distinct clicks with at
-                least one confirmed outcome within {windowDays} days, divided by clicks enabled for that
-                outcome. Event counts include separate confirmations from the same click. Recent results
-                can still change.
+                Dates select clicks in UTC, including both days.
+                {shown.length > 0 &&
+                  ` Each rate counts distinct clicks with at least one confirmed outcome within ${windowDays} days, divided by clicks enabled for that outcome. Event counts include separate confirmations from the same click.`}{" "}
+                Recent results can still change.
               </p>
             </>
           )
@@ -169,7 +171,7 @@ export default function CampaignReport({
       </section>
       {report && !query.error && report.total.clicks > 0 && (
         <>
-          <Comparison report={report} links={links} />
+          <Comparison report={report} links={links} shown={shown} />
           <div className="grid gap-4 lg:grid-cols-3">
             <BreakdownCard title="Countries" items={report.countries} />
             <BreakdownCard title="Devices" items={report.devices} />
@@ -181,12 +183,34 @@ export default function CampaignReport({
   );
 }
 
-const columns = ["Name", "Clicks", "Registrations", "Reg. rate", "Enquiries", "Enquiry rate"] as const;
+const outcomeColumns = {
+  registrations: [
+    { label: "Registrations", rate: false },
+    { label: "Reg. rate", rate: true },
+  ],
+  enquiries: [
+    { label: "Enquiries", rate: false },
+    { label: "Enquiry rate", rate: true },
+  ],
+};
 
-function Comparison({ report, links }: { report: Report; links: CampaignLink[] }) {
+function Comparison({
+  report,
+  links,
+  shown,
+}: {
+  report: Report;
+  links: CampaignLink[];
+  shown: (typeof outcomes)[number][];
+}) {
   const [dimension, setDimension] = useState<keyof typeof dimensions>("channel");
   const [sort, setSort] = useState({ index: 1, asc: false });
   const names = new Map(links.map((link) => [link.id, link.shortUrl]));
+  const columns = [
+    { label: "Name", rate: false },
+    { label: "Clicks", rate: false },
+    ...shown.flatMap((key) => outcomeColumns[key]),
+  ];
   const rows = report[dimension]
     .map((row) => {
       const name = dimension === "urlId" ? (names.get(row.name) ?? row.name) : row.name;
@@ -195,7 +219,7 @@ function Comparison({ report, links }: { report: Report; links: CampaignLink[] }
         cells: [
           name,
           row.clicks,
-          ...outcomes.flatMap((key) => {
+          ...shown.flatMap((key) => {
             const metric = row[key];
             return [metric.eligible ? metric.events : null, rate(metric)];
           }),
@@ -220,8 +244,8 @@ function Comparison({ report, links }: { report: Report; links: CampaignLink[] }
         options={Object.entries(dimensions)}
       />
       <p className="my-3 text-neutral-600">
-        Labels reflect assignments at click time. Browser referrers are separate. A dash means no
-        eligible clicks.
+        Labels reflect assignments at click time. Browser referrers are separate.
+        {shown.length > 0 && " A dash means no eligible clicks."}
       </p>
       <div className="overflow-x-auto" tabIndex={0} aria-label="Scrollable campaign comparison">
         <table className="w-full text-right tabular-nums">
@@ -230,7 +254,7 @@ function Comparison({ report, links }: { report: Report; links: CampaignLink[] }
             <tr>
               {columns.map((col, i) => (
                 <th
-                  key={col}
+                  key={col.label}
                   scope="col"
                   className="whitespace-nowrap first:text-left"
                   aria-sort={sort.index === i ? (sort.asc ? "ascending" : "descending") : "none"}
@@ -239,7 +263,7 @@ function Comparison({ report, links }: { report: Report; links: CampaignLink[] }
                     className="p-3 hover:text-[#1f4cdb] focus-visible:outline-offset-[-3px]"
                     onClick={() => setSort({ index: i, asc: i === sort.index ? !sort.asc : i === 0 })}
                   >
-                    {i === 0 ? dimensions[dimension] : col}
+                    {i === 0 ? dimensions[dimension] : col.label}
                     {sort.index === i ? (sort.asc ? " ↑" : " ↓") : ""}
                   </button>
                 </th>
@@ -256,10 +280,10 @@ function Comparison({ report, links }: { report: Report; links: CampaignLink[] }
                   {row.cells[0]}
                 </th>
                 {row.cells.slice(1).map((value, i) => (
-                  <td key={columns[i + 1]} className="p-3">
+                  <td key={columns[i + 1].label} className="p-3">
                     {value === null
                       ? "—"
-                      : i === 2 || i === 4
+                      : columns[i + 1].rate
                         ? percent(Number(value))
                         : value.toLocaleString()}
                   </td>
