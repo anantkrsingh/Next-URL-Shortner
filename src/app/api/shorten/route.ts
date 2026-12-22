@@ -5,7 +5,12 @@ import { getUserFromAuthHeader } from "@/lib/apiKeys";
 import { hasPremium } from "@/lib/subscriptions";
 import { generateShortCode, resolveOwnedDomain } from "@/lib/prefixUrls";
 import { isReservedLinkSegment } from "@/lib/reservedLinkSegments";
-import { findPublicShortLink } from "@/lib/publicShortLinks";
+import {
+  isLinkUniqueConflict,
+  linkPathsUnavailable,
+  publicLinkPathIndexReady,
+  publicLinkPathKeys,
+} from "@/lib/publicLinkPaths";
 
 const CUSTOM_ALIAS = /^[a-zA-Z0-9_-]{3,50}$/;
 const MAX_CODE_ATTEMPTS = 8;
@@ -65,17 +70,13 @@ export async function POST(request: NextRequest) {
       domainId = domain.id;
     }
 
+    if (!(await publicLinkPathIndexReady())) return linkPathsUnavailable();
+
     // New requests get independent links and click totals, not someone else's
     // code. The unique database constraint settles concurrent code collisions.
     for (let attempt = 0; attempt < (customAlias ? 1 : MAX_CODE_ATTEMPTS); attempt++) {
       const shortCode = customAlias ?? generateShortCode(6);
       if (isReservedLinkSegment(shortCode)) continue;
-
-      // Protect legacy aliases whose visible code differs from their stored shortCode.
-      if (await findPublicShortLink(shortCode)) {
-        if (customAlias) return aliasTaken();
-        continue;
-      }
 
       try {
         const newUrl = await prisma.url.create({
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
             originalUrl,
             shortCode,
             customAlias,
+            publicPathKeys: publicLinkPathKeys(null, shortCode, customAlias),
             domainId,
             userId: user?.id ?? null,
           },
@@ -93,9 +95,7 @@ export async function POST(request: NextRequest) {
           shortUrl: `${base.replace(/\/+$/, "")}/${newUrl.shortCode}`,
         }, { status: 201 });
       } catch (error) {
-        if (!(error && typeof error === "object" && "code" in error && error.code === "P2002")) {
-          throw error;
-        }
+        if (!isLinkUniqueConflict(error)) throw error;
         if (customAlias) return aliasTaken();
       }
     }
