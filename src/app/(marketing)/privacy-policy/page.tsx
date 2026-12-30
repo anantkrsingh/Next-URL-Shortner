@@ -87,7 +87,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <p className="text-gray-700 leading-relaxed mb-4">
               When redirect advertising is enabled, TinyUR displays an Adsterra native banner
-              during the three-second redirect screen. Adsterra and its advertising partners
+              during the five-second redirect screen. Adsterra and its advertising partners
               may use cookies, pixels, IP addresses, and similar identifiers to display and
               measure advertising. See{" "}
               <a href="https://adsterra.com/cookies/" className="text-blue-600 hover:text-blue-700">

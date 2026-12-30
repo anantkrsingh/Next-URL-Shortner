@@ -1,4 +1,4 @@
-export const REDIRECT_DELAY_SECONDS = 3;
+export const REDIRECT_DELAY_SECONDS = 5;
 
 // Shared links are also consumed by API clients, webhooks, and link previews.
 // Only actual browser document navigations should receive the HTML ad page.
