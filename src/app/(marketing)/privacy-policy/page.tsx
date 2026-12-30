@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         </Link>
         
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
-        <p className="text-gray-600 mb-8">Last updated: December 14, 2026</p>
+        <p className="text-gray-600 mb-8">Last updated: December 30, 2026</p>
 
         <div className="prose prose-gray max-w-none space-y-8">
           <section>
@@ -84,6 +84,16 @@ export default function PrivacyPolicyPage() {
                 how Google uses information from partner sites
               </a>
               . We do not sell your personal information.
+            </p>
+            <p className="text-gray-700 leading-relaxed mb-4">
+              When redirect advertising is enabled, TinyUR displays an Adsterra native banner
+              during the three-second redirect screen. Adsterra and its advertising partners
+              may use cookies, pixels, IP addresses, and similar identifiers to display and
+              measure advertising. See{" "}
+              <a href="https://adsterra.com/cookies/" className="text-blue-600 hover:text-blue-700">
+                Adsterra&apos;s cookie policy
+              </a>
+              . The redirect does not require viewing or clicking an ad.
             </p>
             <p className="text-gray-700 leading-relaxed">
               You can opt out of personalized Google ads at{" "}
