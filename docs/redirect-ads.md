@@ -1,7 +1,7 @@
 # Redirect loading ads
 
 Valid shared-domain and prefixed short links opened by a browser now display a
-three-second loading page with the previous Adsterra native-banner unit. The
+five-second loading page with the previous Adsterra native-banner unit. The
 ad request is asynchronous, and redirect timing does not depend on whether it
 loads, is blocked, or receives an impression. The normal HTTP redirect remains
 for API callers, non-browser clients and link-preview crawlers; click counting

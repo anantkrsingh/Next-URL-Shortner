@@ -18,8 +18,8 @@ const desktop = {
   "user-agent": "Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36",
 };
 
-test("three-second delay for browser documents only", () => {
-  assert.equal(REDIRECT_DELAY_SECONDS, 3);
+test("five-second delay for browser documents only", () => {
+  assert.equal(REDIRECT_DELAY_SECONDS, 5);
   assert.equal(shouldShowRedirectInterstitial(new Headers(desktop), url), true);
   assert.equal(shouldShowRedirectInterstitial(new Headers({ accept: "text/html", "user-agent": "Mozilla/5.0 Safari/605.1.15" }), url), true);
   assert.equal(shouldShowRedirectInterstitial(new Headers({ ...desktop, "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" }), url), false);
