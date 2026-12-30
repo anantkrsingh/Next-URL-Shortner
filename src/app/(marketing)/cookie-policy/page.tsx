@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Cookie Policy | TinyUR",
   description:
-    "How TinyUR uses cookies and similar technologies, including Google AdSense advertising cookies.",
+    "How TinyUR uses cookies and similar technologies, including advertising cookies.",
 };
 
 export default function CookiePolicyPage() {
@@ -16,7 +16,7 @@ export default function CookiePolicyPage() {
         </Link>
 
         <h1 className="mb-4 text-4xl font-bold text-gray-900">Cookie Policy</h1>
-        <p className="mb-8 text-gray-600">Last updated: December 14, 2026</p>
+        <p className="mb-8 text-gray-600">Last updated: December 30, 2026</p>
 
         <div className="space-y-8 text-gray-700 leading-relaxed">
           <section>
@@ -44,7 +44,13 @@ export default function CookiePolicyPage() {
               <li>
                 <strong>Advertising:</strong> Google AdSense and related Google
                 services may set cookies to serve and measure ads, including
-                personalized ads where allowed by law and your choices.
+                personalized ads where allowed by law and your choices. When redirect
+                advertising is enabled, Adsterra and its partners may also use cookies,
+                pixels, and similar identifiers to display and measure ads. See{" "}
+                <a href="https://adsterra.com/cookies/" className="text-blue-600 hover:underline">
+                  Adsterra&apos;s cookie policy
+                </a>
+                .
               </li>
             </ul>
           </section>
